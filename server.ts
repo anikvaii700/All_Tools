@@ -1623,7 +1623,22 @@ Return ONLY a valid JSON array of 5 Bengali strings, like:
     app.get(['/tools/:slug', '/tools/:slug/', '/:legal(about|contact|privacy|terms)', '/:legal(about|contact|privacy|terms)/'], handleToolSeo);
 
     // 2. Serve static assets with redirect: false so Express never redirects directories with trailing slash
-    app.use(express.static(path.resolve(__dirname, 'dist'), { redirect: false, index: false }));
+    // Growth fix (2026-11-30): hashed Vite build assets (/assets/*) are
+    // content-addressed, so cache them long & immutable; HTML must stay
+    // no-store so visitors always get the freshest app shell.
+    app.use(
+      express.static(path.resolve(__dirname, 'dist'), {
+        redirect: false,
+        index: false,
+        setHeaders: (res, filePath) => {
+          if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-store');
+          }
+        },
+      })
+    );
 
     // 3. Root homepage
     app.get('/', (_req, res) => {
