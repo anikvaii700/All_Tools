@@ -336,7 +336,7 @@ function renderCrawlableToolPage(tool: ToolSeoInfo, rich: ToolArticleContent): s
             <div style="margin: 24px 0 12px 0; padding: 18px 20px; background: linear-gradient(135deg, #eef2ff 0%, #faf5ff 100%); border: 1px solid #c7d2fe; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
               <div>
                 <strong style="display: block; font-size: 16px; color: #1e1b4b;">অনলাইনে এখনই সরাসরি ব্যবহার করুন</strong>
-                <span style="font-size: 13px; color: #4338ca;">কোনো ইনস্টলেশন বা রেজিস্ট্রেশন ছাড়াই ১০০% ফ্রি</span>
+                <span style="font-size: 13px; color: #4338ca;">কোনো ইনস্টলেশন ছাড়াই, সরাসরি ব্রাউজারেই ১০০% ফ্রি</span>
               </div>
               <a href="${tool.path}" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: #ffffff; font-size: 15px; font-weight: 700; padding: 10px 24px; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);">
                 ⚡ টুল শুরু করুন
