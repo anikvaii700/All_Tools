@@ -462,7 +462,7 @@ export const TOOLS_SEO_REGISTRY: Record<string, ToolSeoInfo> = {
     title: 'আমাদের সম্পর্কে (About Us) – MoSaFa Tools',
     h1: 'আমাদের সম্পর্কে – MoSaFa Tools ডিজিটাল প্ল্যাটফর্ম',
     description:
-      'MoSaFa Tools-এর পরিচিতি, উদ্দেশ্য ও ২৮টি বাংলা অনলাইন সেবাসমূহ জানুন। সরকারি ফরম সহায়তা, সিভি মেকার, PDF ও শিক্ষা টুলস এক ঠিকানায়।',
+      'MoSaFa Tools-এর পরিচিতি, উদ্দেশ্য ও ২৭টি বাংলা অনলাইন সেবাসমূহ জানুন। সরকারি ফরম সহায়তা, সিভি মেকার, PDF ও শিক্ষা টুলস এক ঠিকানায়।',
     path: '/about',
     canonicalUrl: 'https://tools.mosafabd.com/about',
     ogImage: DEFAULT_OG_IMAGE,
