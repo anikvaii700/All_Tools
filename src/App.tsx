@@ -60,6 +60,8 @@ import { DeveloperContactModal } from './components/DeveloperContactModal';
 import { AdminPanelModal } from './components/AdminPanelModal';
 import { ToolsNoticeBanner } from './components/ToolsNoticeBanner';
 import { UserReviewsMarquee } from './components/UserReviewsMarquee';
+import { ShareButtons } from './components/ShareButtons';
+import { SeoArticle } from './components/SeoArticle';
 import { ToolVisualLogo } from './components/ToolVisualLogo';
 import { useAuth } from './context/AuthContext';
 import { isCurrentAdminUser } from './services/adminUserService';
@@ -291,7 +293,7 @@ export const TOOL_CATEGORIES: CategoryInfo[] = [
     name: 'All Tools',
     banglaName: 'সকল টুলস',
     icon: '🌐',
-    description: 'মোসাফার সকল ২৮টি ডিজিটাল টুলস',
+    description: 'মোসাফার সকল ২৭টি ডিজিটাল টুলস',
   },
   {
     id: 'government',
@@ -333,7 +335,7 @@ export const TOOL_CATEGORIES: CategoryInfo[] = [
     name: 'Lifestyle, Travel & Entertainment',
     banglaName: 'লাইফস্টাইল ও বিনোদন',
     icon: '✨',
-    description: 'নিখুঁত বয়স ক্যালকুলেটর, প্রেম টেস্ট, লাকি হুইল, জীবন হিসাব ও এআই হস্তরেখা',
+    description: 'নিখুঁত বয়স ক্যালকুলেটর, লাকি হুইল, জীবন হিসাব, নামের গোপন গল্প ও এআই হস্তরেখা',
   },
 ];
 
@@ -720,14 +722,14 @@ export default function App() {
     },
     {
       id: 'job-photo-signature-resizer',
-      title: 'চাকরির ছবি ও স্বাক্ষর সাইজার (Job Photo & Signature Resizer)',
+      title: 'Job Photo Resizer – চাকরির ছবি ও স্বাক্ষর সাইজ',
       badge: '📸 ৩০০×৩০০ ও ৩০০×৮০ টেলিটক সাইজার',
       badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
       category: 'office',
       iconBg: 'from-blue-600 via-indigo-600 to-violet-700',
       icon: <Camera className="w-6 h-6 text-white" />,
       description:
-        'সরকারি ও টেলিটক চাকরির আবেদনের জন্য ৩০০×৩০০ পিক্সেল ছবি (১০০KB নিচে) এবং ৩০০×৮০ পিক্সেল স্বাক্ষর (৬০KB নিচে) নিখুঁতভাবে রিসাইজ ও কম্প্রেস করুন। ১-ক্লিক ক্রপ ও ডাউনলোড!',
+        'চাকরির আবেদন ও সরকারি ফরমের জন্য ছবি ৩০০×৩০০ ও স্বাক্ষর ৩০০×৮০ পিক্সেলে এক ক্লিকে রিসাইজ করুন।',
       deviceTarget: 'both',
       deviceTag: '📱💻 কম্পিউটার ও মোবাইল ফ্রেন্ডলি',
       keywords: [
@@ -1029,14 +1031,14 @@ export default function App() {
     },
     {
       id: 'poster-studio',
-      title: 'MoSaFa AI Photo Status & Frame Studio',
+      title: 'AI Poster Maker – পোস্টার তৈরি',
       badge: '🔥 AI ফটো স্ট্যাটাস ও ৩২+ ফ্রেম',
       badgeColor: 'bg-rose-50 text-rose-600 border-rose-200',
       category: 'creative',
       iconBg: 'from-rose-500 via-pink-600 to-amber-500',
       icon: <Palette className="w-6 h-6 text-white" />,
       description:
-        'আপনার ছবি, AI-এর লেখা, পছন্দের ফ্রেম—গোল্ডেন পার্চমেন্ট, ইসলামিক, মোটিভেশনাল, হোয়াইটবোর্ড ও ৩২টি প্রিমিয়াম ফ্রেমে তৈরি করুন নিজের স্টাইলের সোশ্যাল পোস্টার। ১-ক্লিক HD ডাউনলোড।',
+        'নিজের ছবি ও নাম দিয়ে ঈদ, রমজান, জন্মদিন ও সোশ্যাল মিডিয়া পোস্টার তৈরি করুন কয়েক ক্লিকেই।',
       deviceTarget: 'both',
       deviceTag: '📱💻 কম্পিউটার ও মোবাইল ফ্রেন্ডলি',
       keywords: [
@@ -1185,12 +1187,10 @@ export default function App() {
     },
   ];
 
-  // Tools excluded from homepage grid (consolidated into Ultra Digital Studio or transitioned to informative guide; original URLs preserved at HTTP 200)
-  const HIDDEN_FROM_HOMEPAGE_GRID: readonly ToolId[] = [
-    'job-photo-signature-resizer',
-    'poster-studio',
-  ];
-  const homepageTools = tools.filter((t) => !HIDDEN_FROM_HOMEPAGE_GRID.includes(t.id));
+  // Growth fix (2026-11-30): all 27 tools now appear in the homepage grid,
+  // including Job Photo Resizer and Poster Studio (previously hidden as
+  // "consolidated" into Ultra Digital Studio, which made them undiscoverable).
+  const homepageTools = tools;
 
   // Master Short Prompt Flag: 'Random ON' / 'Random OFF'
   // Currently set to: 'Random OFF' (Tools positions fixed in canonical catalog order)
@@ -1206,7 +1206,7 @@ export default function App() {
     return shuffled;
   };
 
-  // Tool list for homepage grid (excludes consolidated sub-tools while preserving all routes & SEO)
+  // Tool list for homepage grid (all 27 tools)
   const [activeToolsList, setActiveToolsList] = useState<ToolCardInfo[]>(() =>
     IS_RANDOM_MODE ? shuffleTools(homepageTools) : homepageTools
   );
@@ -1391,6 +1391,24 @@ export default function App() {
             {component}
           </React.Suspense>
         </div>
+
+        {/* Growth fix (2026-11-30): visible share row + the tool's rich
+            article content, rendered in-app for real visitors (Fix 5 + 7) */}
+        {activeTool && (
+          <>
+            <div className="w-full bg-white border-t border-slate-200 py-4 px-4">
+              <ShareButtons
+                toolId={activeTool}
+                title={currentTool?.title}
+                onShowToast={showToast}
+              />
+            </div>
+            <SeoArticle
+              slug={activeTool === 'id-card-joiner' ? 'ultra-digital-studio' : activeTool}
+              onNavigateToTool={(slug) => navigateToTool(slug as ToolId)}
+            />
+          </>
+        )}
 
         {/* Crawlable Compact Tool Footer Strip with Internal Links */}
         <footer className="w-full bg-white border-t border-slate-200 py-4 px-4 mt-auto">
@@ -2060,7 +2078,7 @@ export default function App() {
               type="button"
               onClick={handleResetAllFilters}
               className="text-rose-700 hover:text-rose-950 font-bold shrink-0 text-xs px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/90 border border-rose-200 shadow-2xs hover:bg-white transition cursor-pointer flex items-center gap-1"
-              title="সকল ফিল্টার রিসেট করে ২৮টি টুলস দেখুন"
+              title="সকল ফিল্টার রিসেট করে ২৭টি টুলস দেখুন"
             >
               <span>✕</span>
               <span className="hidden sm:inline">সব ফিল্টার মুছুন</span>
@@ -2101,7 +2119,7 @@ export default function App() {
                 type="button"
                 onClick={handleResetAllFilters}
                 className="inline-flex items-center gap-1 text-[11px] bg-rose-50 text-rose-700 hover:bg-rose-100 font-bold px-2.5 py-0.5 rounded-full border border-rose-200 transition cursor-pointer"
-                title="সবগুলো ফিল্টার রিসেট করে ২৮টি টুলস দেখুন"
+                title="সবগুলো ফিল্টার রিসেট করে ২৭টি টুলস দেখুন"
               >
                 <span>✕ সব ফিল্টার মুছুন</span>
               </button>
@@ -2255,7 +2273,7 @@ export default function App() {
                 onClick={handleResetAllFilters}
                 className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs hover:bg-rose-700 transition shadow-xs cursor-pointer active:scale-95"
               >
-                <span>✕ সব ফিল্টার মুছুন ও সকল ২৮টি টুল দেখুন</span>
+                <span>✕ সব ফিল্টার মুছুন ও সকল ২৭টি টুল দেখুন</span>
               </button>
             )}
           </div>
@@ -2303,6 +2321,11 @@ export default function App() {
         {/* User Reviews Section - Bounded strictly within tools boundary like Notice Board */}
         <div className="mt-8 sm:mt-10">
           <UserReviewsMarquee />
+        </div>
+
+        {/* Growth fix (2026-11-30): homepage share row (Fix 5) */}
+        <div className="mt-8 sm:mt-10 bg-white/95 border border-slate-200/90 rounded-3xl py-4 px-4 shadow-xs">
+          <ShareButtons onShowToast={showToast} />
         </div>
       </main>
 
