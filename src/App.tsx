@@ -53,6 +53,7 @@ import { SharePortalModal } from './components/SharePortalModal';
 import { LiveUpdateModal } from './components/LiveUpdateModal';
 import { DailySpinModal } from './components/DailySpinModal';
 import { AuthModal } from './components/AuthModal';
+import { LOGIN_ENABLED } from './config';
 import { WelcomeAuthScreen } from './components/auth/WelcomeAuthScreen';
 import { FloatingSpinInvitation } from './components/FloatingSpinInvitation';
 import { WalletModal } from './components/WalletModal';
@@ -412,6 +413,9 @@ export default function App() {
 
   // Guest entry state: tracks if visitor skipped initial auth screen OR entered directly via a tool or legal URL
   const [hasGuestEntered, setHasGuestEntered] = useState<boolean>(() => {
+    // LOGIN_ENABLED=false: everyone counts as a guest — the welcome/login
+    // gate and the delayed login popup never appear.
+    if (!LOGIN_ENABLED) return true;
     try {
       if (sessionStorage.getItem('mosafa_guest_entered') === 'true') {
         return true;
@@ -451,6 +455,14 @@ export default function App() {
       setIsDelayedAuthOpen(false);
     }
   }, [activeTool, activeLegalPage, user, hasGuestEntered]);
+
+  // Hidden owner entry while login is off: opening the site with
+  // #admin-login in the URL still opens the login modal for the admin.
+  useEffect(() => {
+    if (!LOGIN_ENABLED && window.location.hash === '#admin-login') {
+      setIsAuthModalOpen(true);
+    }
+  }, []);
 
   const handleSkipAuth = () => {
     try {
@@ -1485,7 +1497,7 @@ export default function App() {
 
       {/* Daily Lucky Spin Modal */}
       <DailySpinModal
-        isOpen={isSpinModalOpen}
+        isOpen={LOGIN_ENABLED && isSpinModalOpen}
         onClose={() => setIsSpinModalOpen(false)}
         onOpenAuthWithBonus={(bonus) => {
           setAuthBonusPrompt(bonus);
@@ -1494,7 +1506,7 @@ export default function App() {
       />
 
       {/* User Auth Modal */}
-      {isAuthModalOpen && (
+      {isAuthModalOpen && (LOGIN_ENABLED || window.location.hash === '#admin-login') && (
         <WelcomeAuthScreen
           isModal={true}
           onClose={() => {
@@ -2390,7 +2402,7 @@ export default function App() {
 
       {/* Daily Lucky Spin Modal */}
       <DailySpinModal
-        isOpen={isSpinModalOpen}
+        isOpen={LOGIN_ENABLED && isSpinModalOpen}
         onClose={() => setIsSpinModalOpen(false)}
         onOpenAuthWithBonus={(bonus) => {
           setAuthBonusPrompt(bonus);
@@ -2399,7 +2411,7 @@ export default function App() {
       />
 
       {/* User Auth Modal */}
-      {isAuthModalOpen && (
+      {isAuthModalOpen && (LOGIN_ENABLED || window.location.hash === '#admin-login') && (
         <WelcomeAuthScreen
           isModal={true}
           onClose={() => {
@@ -2472,7 +2484,7 @@ export default function App() {
       )}
 
       {/* Floating Lucky Spin Wheel Invitation Button: Only shown if not spun today */}
-      {canSpinToday() && (
+      {LOGIN_ENABLED && canSpinToday() && (
         <FloatingSpinInvitation
           onOpenSpin={() => setIsSpinModalOpen(true)}
           canSpin={true}
