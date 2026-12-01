@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { LOGIN_ENABLED } from '../config';
 import {
   X,
   Lock,
@@ -53,6 +54,16 @@ export const DownloadPaywallModal: React.FC<DownloadPaywallModalProps> = ({
     addMainBalance,
     convertCoinsToMainBalance,
   } = useAuth();
+
+  // LOGIN_ENABLED=false: the site is fully free — never show this
+  // paywall; confirm the download immediately instead.
+  useEffect(() => {
+    if (!LOGIN_ENABLED && isOpen) {
+      onConfirmDownload();
+      onClose();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   // Mode: 'download' | 'add-money' | 'convert-coins'
   const [activeTab, setActiveTab] = useState<'download' | 'add-money' | 'convert-coins'>('download');
@@ -330,6 +341,8 @@ export const DownloadPaywallModal: React.FC<DownloadPaywallModalProps> = ({
       });
     }
   };
+
+  if (!LOGIN_ENABLED) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-xs animate-in fade-in duration-200">

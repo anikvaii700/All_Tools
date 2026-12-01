@@ -42,6 +42,7 @@ import {
   Camera,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { LOGIN_ENABLED } from '../config';
 import { isCurrentAdminUser } from '../services/adminUserService';
 import { BanglaLiveDateTimeWidget } from './BanglaLiveDateTimeWidget';
 
@@ -231,7 +232,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Right Corner: Quick Balance Pill + Hamburger Menu (☰) */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Quick Balance Pill if Logged In */}
-          {isLoggedIn && user ? (
+          {LOGIN_ENABLED && (isLoggedIn && user ? (
             <button
               type="button"
               onClick={onOpenWalletModal}
@@ -255,7 +256,7 @@ export const Header: React.FC<HeaderProps> = ({
               <span>লগইন</span>
               <span className="text-[10px] bg-[#00C8D7] text-[#003B4A] font-extrabold px-1.5 py-0.2 rounded-full">+৫০</span>
             </button>
-          )}
+          ))}
 
           {/* Quick Header Share Button */}
           {onOpenShare && (
@@ -346,7 +347,7 @@ export const Header: React.FC<HeaderProps> = ({
                   </div>
 
                   {/* 👤 অ্যাকাউন্ট ও লগআউট সেকশন (User Account / Logout / Login) */}
-                  {isLoggedIn && user ? (
+                  {LOGIN_ENABLED && (isLoggedIn && user ? (
                     <div className="mb-2.5 p-3 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-[#003B4A] text-white shadow-md border border-slate-700 shrink-0">
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -448,7 +449,7 @@ export const Header: React.FC<HeaderProps> = ({
                         <span>লগইন / সাইন-আপ</span>
                       </button>
                     </div>
-                  )}
+                  ))}
 
                   {/* লাকি স্পিন ও সিভি কুইক শর্টকাট বাটন */}
                   <div className="grid grid-cols-2 gap-1.5 mb-2 shrink-0">
@@ -458,7 +459,7 @@ export const Header: React.FC<HeaderProps> = ({
                         setIsMenuOpen(false);
                         onOpenSpinModal?.();
                       }}
-                      className="p-2 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 border border-amber-200 text-left cursor-pointer flex items-center gap-2"
+                      className={LOGIN_ENABLED ? "p-2 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 border border-amber-200 text-left cursor-pointer flex items-center gap-2" : "hidden"}
                     >
                       <div className="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0">
                         <Gift className="w-3.5 h-3.5" />
