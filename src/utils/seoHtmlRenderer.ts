@@ -70,26 +70,96 @@ export function injectSeoTagsIntoHtml(rawHtml: string, tool: ToolSeoInfo): strin
   );
 
   // 8. Inject real, meaningful, crawlable semantic HTML inside #root
-  if (!isHome) {
-    const isLegalPage = LEGAL_SLUGS.includes(tool.slug as LegalTab);
-    const semanticHtml = isLegalPage
+  // Indexing fix (2026-12-04): the homepage previously got NO semantic
+  // injection, so its static HTML linked to only 8 tools (the <noscript>
+  // block in index.html). It now receives a full crawlable tool index.
+  const isLegalPage = !isHome && LEGAL_SLUGS.includes(tool.slug as LegalTab);
+  const semanticHtml = isHome
+    ? renderCrawlableHomePage(tool)
+    : isLegalPage
       ? renderCrawlableLegalPage(tool, tool.slug as LegalTab)
       : renderCrawlableToolPage(tool, TOOLS_RICH_CONTENT[tool.slug] || getDefaultRichContent(tool));
 
-    if (html.includes('<!-- ROOT_FALLBACK_START -->') && html.includes('<!-- ROOT_FALLBACK_END -->')) {
-      html = html.replace(
-        /<!-- ROOT_FALLBACK_START -->[\s\S]*?<!-- ROOT_FALLBACK_END -->/i,
-        semanticHtml
-      );
-    } else {
-      html = html.replace(
-        /<div id="root">[\s\S]*?<\/div>\s*<\/div>/i,
-        `<div id="root">\n${semanticHtml}\n    </div>`
-      );
-    }
+  if (html.includes('<!-- ROOT_FALLBACK_START -->') && html.includes('<!-- ROOT_FALLBACK_END -->')) {
+    html = html.replace(
+      /<!-- ROOT_FALLBACK_START -->[\s\S]*?<!-- ROOT_FALLBACK_END -->/i,
+      semanticHtml
+    );
+  } else {
+    html = html.replace(
+      /<div id="root">[\s\S]*?<\/div>\s*<\/div>/i,
+      `<div id="root">\n${semanticHtml}\n    </div>`
+    );
   }
 
   return html;
+}
+
+/**
+ * Builds crawlable semantic HTML for the homepage: intro plus static links
+ * to every tool route in the sitemap (all 27 tools), so search engines can
+ * discover every tool from the homepage without executing JavaScript.
+ * (id-card-joiner is intentionally excluded — it is not in the sitemap and
+ * is folded into Ultra Digital Studio.)
+ */
+function renderCrawlableHomePage(tool: ToolSeoInfo): string {
+  const allTools = Object.values(TOOLS_SEO_REGISTRY).filter(
+    (t) => t.path.startsWith('/tools/') && t.slug !== 'id-card-joiner'
+  );
+
+  const toolLinksHtml = allTools
+    .map(
+      (t) => `
+        <li style="margin-bottom: 10px;">
+          <a href="${t.path}" style="color: #4338ca; text-decoration: none; font-weight: 600;">➔ ${escapeHtml(t.title)}</a>
+          <span style="display: block; font-size: 13px; color: #64748b; line-height: 1.6;">${escapeHtml(t.description)}</span>
+        </li>`
+    )
+    .join('');
+
+  return `
+      <!-- Crawlable Semantic Homepage -->
+      <div style="min-height: 100vh; background-color: #f8fafc; font-family: 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a;">
+        <header style="background-color: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 12px 20px; position: sticky; top: 0; z-index: 40; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+          <div style="max-width: 1024px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <a href="/" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit;">
+              <img src="/logo.png" alt="MoSaFa Tools Logo" style="width: 40px; height: 40px; object-fit: contain; border-radius: 10px;" />
+              <div>
+                <span style="font-size: 18px; font-weight: 800; color: #0f172a; display: block; line-height: 1.2;">MoSaFa Tools</span>
+                <span style="font-size: 11px; color: #64748b; font-weight: 500;">অনলাইন সেবার দারুণ প্ল্যাটফর্ম</span>
+              </div>
+            </a>
+            <nav aria-label="Main Navigation" style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+              <a href="/about" style="font-size: 14px; font-weight: 600; color: #4338ca; text-decoration: none;">আমাদের সম্পর্কে</a>
+              <a href="/contact" style="font-size: 14px; font-weight: 600; color: #4338ca; text-decoration: none;">যোগাযোগ</a>
+            </nav>
+          </div>
+        </header>
+
+        <main style="max-width: 1024px; margin: 20px auto 40px; padding: 0 20px;">
+          <article style="background-color: #ffffff; border-radius: 20px; border: 1px solid #e2e8f0; padding: 28px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 28px;">
+            <div style="display: inline-block; background-color: #e0e7ff; color: #4338ca; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; margin-bottom: 12px;">
+              ১০০% ফ্রি বাংলা অনলাইন টুলস
+            </div>
+            <h1 style="font-size: 26px; font-weight: 800; color: #0f172a; margin: 0 0 10px 0; line-height: 1.35;">
+              ${escapeHtml(tool.h1)}
+            </h1>
+            <p style="font-size: 15px; color: #475569; line-height: 1.7; margin: 0;">
+              ${escapeHtml(tool.description)}
+            </p>
+          </article>
+
+          <section style="background-color: #ffffff; border-radius: 18px; border: 1px solid #e2e8f0; padding: 22px 24px;">
+            <h2 style="font-size: 17px; font-weight: 700; color: #0f172a; margin: 0 0 14px 0;">
+              🔗 MoSaFa Tools-এর সকল অনলাইন টুলস
+            </h2>
+            <ul style="list-style: none; padding: 0; margin: 0;">
+              ${toolLinksHtml}
+            </ul>
+          </section>
+        </main>
+        ${renderPrerenderedFooter()}
+      </div>`;
 }
 
 function renderPrerenderedFooter(): string {
