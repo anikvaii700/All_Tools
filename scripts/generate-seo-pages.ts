@@ -56,6 +56,13 @@ async function generateSeoPages() {
     console.log(`  ✓ Generated: ${tool.path} -> "${tool.title}"`);
   }
 
+  // Homepage: inject crawlable semantic HTML (static links to all tools)
+  // into dist/index.html itself — previously the homepage was written by
+  // Vite only, so its static HTML linked to just 8 tools (noscript block).
+  const homeHtml = injectSeoTagsIntoHtml(baseHtml, HOMEPAGE_SEO);
+  fs.writeFileSync(indexHtmlPath, homeHtml, 'utf-8');
+  console.log('  ✓ Generated: / (homepage with static links to all tools)');
+
   // Ensure sitemap.xml and robots.txt are in dist
   const publicSitemap = path.resolve(rootDir, 'public', 'sitemap.xml');
   const distSitemap = path.resolve(distDir, 'sitemap.xml');
