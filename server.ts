@@ -1645,9 +1645,18 @@ Return ONLY a valid JSON array of 5 Bengali strings, like:
       res.sendFile(path.resolve(__dirname, 'dist', 'index.html'));
     });
 
-    // 4. Catch-all fallback
+    // 4. Catch-all: unknown paths are a REAL 404 (audit fix 2026-12-06).
+    // Previously this served index.html with HTTP 200 for every unknown URL
+    // (soft 404), which lets junk/duplicate URLs get indexed. The only real
+    // client routes are /, /tools/:slug and /about|contact|privacy|terms —
+    // everything else reaching here does not exist.
     app.get('*', (_req, res) => {
-      res.sendFile(path.resolve(__dirname, 'dist', 'index.html'));
+      const notFoundPage = path.resolve(__dirname, 'dist', '404.html');
+      res.setHeader('X-Robots-Tag', 'noindex');
+      if (fs.existsSync(notFoundPage)) {
+        return res.status(404).sendFile(notFoundPage);
+      }
+      return res.status(404).type('text/plain').send('404 – Page Not Found');
     });
   } else {
     const vite = await createViteServer({
