@@ -26,6 +26,27 @@ async function startServer() {
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
 
+  // SEO fix 2026-12-13 (owner-approved): www -> apex 301 redirect + HSTS.
+  // Render terminates TLS in front of this app, so trust its proxy headers
+  // for correct host/protocol detection.
+  app.set('trust proxy', 1);
+
+  // Redirect www.tools.mosafabd.com -> tools.mosafabd.com (301, path + query kept).
+  app.use((req, res, next) => {
+    if (req.hostname === 'www.tools.mosafabd.com') {
+      return res.redirect(301, `https://tools.mosafabd.com${req.originalUrl}`);
+    }
+    next();
+  });
+
+  // HSTS: 6 months, this host only (no includeSubDomains, no preload).
+  app.use((req, res, next) => {
+    if (req.secure) {
+      res.setHeader('Strict-Transport-Security', 'max-age=15552000');
+    }
+    next();
+  });
+
   // JSON parser with 25MB limit for high-res photo uploads of questions/textbooks
   app.use(express.json({ limit: '25mb' }));
 
