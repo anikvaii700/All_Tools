@@ -1608,6 +1608,13 @@ Return ONLY a valid JSON array of 5 Bengali strings, like:
         return res.redirect(301, tool.path);
       }
 
+      // Legal pages live at root (/contact), not under /tools/ — the
+      // duplicate /tools/contact URL caused an alternate-canonical entry
+      // in Search Console. Redirect it to the canonical path.
+      if (req.path.startsWith('/tools/') && !tool.path.startsWith('/tools/')) {
+        return res.redirect(301, tool.path);
+      }
+
       // Check root flat HTML file: dist/<slug>.html (for /about, /contact, etc.)
       const rootFlatPrerendered = path.resolve(__dirname, 'dist', `${slug}.html`);
       if (fs.existsSync(rootFlatPrerendered)) {
