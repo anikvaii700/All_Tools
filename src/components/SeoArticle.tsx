@@ -95,6 +95,36 @@ export const SeoArticle: React.FC<SeoArticleProps> = ({ slug, onNavigateToTool }
           </>
         )}
 
+        {content.guideSections && content.guideSections.length > 0 && (
+          <>
+            {content.guideSections.map((section, i) => (
+              <div key={i} className="mt-6">
+                <h3 className="mb-2.5 text-base sm:text-lg font-bold text-slate-900">
+                  {section.heading}
+                </h3>
+                {section.paragraphs?.map((para, j) => (
+                  <p key={j} className="mt-2 text-sm sm:text-[15px] leading-7 text-slate-600">
+                    {para}
+                  </p>
+                ))}
+                {section.bullets && section.bullets.length > 0 && (
+                  <ul className="space-y-2 list-none m-0 p-0">
+                    {section.bullets.map((bullet, j) => (
+                      <li
+                        key={j}
+                        className="flex items-start gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-sm leading-6 text-slate-700"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </>
+        )}
+
         {content.faqs.length > 0 && (
           <>
             <h3 className="mt-6 mb-2.5 text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
