@@ -117,6 +117,25 @@ function renderCrawlableHomePage(tool: ToolSeoInfo): string {
     )
     .join('');
 
+  // Tier 1 tools (indexing fix Phase 1, 2026-12-26): featured first so
+  // internal-link weight from the homepage points at the pages we most
+  // need Google to index.
+  const tier1Slugs = [
+    'pdf-toolkit', 'cv-maker', 'job-photo-signature-resizer',
+    'age-calc', 'bangla-status', 'bd-online-portal',
+  ];
+  const tier1LinksHtml = tier1Slugs
+    .map((slug) => TOOLS_SEO_REGISTRY[slug])
+    .filter(Boolean)
+    .map(
+      (t) => `
+        <li style="margin-bottom: 10px;">
+          <a href="${t.path}" style="color: #4338ca; text-decoration: none; font-weight: 700;">➔ ${escapeHtml(t.title)}</a>
+          <span style="display: block; font-size: 13px; color: #64748b; line-height: 1.6;">${escapeHtml(t.description)}</span>
+        </li>`
+    )
+    .join('');
+
   return `
       <!-- Crawlable Semantic Homepage -->
       <div style="min-height: 100vh; background-color: #f8fafc; font-family: 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a;">
@@ -148,6 +167,15 @@ function renderCrawlableHomePage(tool: ToolSeoInfo): string {
               ${escapeHtml(tool.description)}
             </p>
           </article>
+
+          <section style="background-color: #ffffff; border-radius: 18px; border: 1px solid #e2e8f0; padding: 22px 24px; margin-bottom: 28px;">
+            <h2 style="font-size: 17px; font-weight: 700; color: #0f172a; margin: 0 0 14px 0;">
+              ⭐ সবচেয়ে কাজের টুলস
+            </h2>
+            <ul style="list-style: none; padding: 0; margin: 0;">
+              ${tier1LinksHtml}
+            </ul>
+          </section>
 
           <section style="background-color: #ffffff; border-radius: 18px; border: 1px solid #e2e8f0; padding: 22px 24px;">
             <h2 style="font-size: 17px; font-weight: 700; color: #0f172a; margin: 0 0 14px 0;">
@@ -344,6 +372,32 @@ function renderCrawlableToolPage(tool: ToolSeoInfo, rich: ToolArticleContent): s
     )
     .join('');
 
+  const guideSectionsHtml = (rich.guideSections || [])
+    .map((section) => {
+      const paragraphsHtml = (section.paragraphs || [])
+        .map(
+          (para) =>
+            `<p style="font-size: 15px; color: #475569; line-height: 1.7; margin: 0 0 12px 0;">${escapeHtml(para)}</p>`
+        )
+        .join('');
+      const bulletsHtml =
+        section.bullets && section.bullets.length > 0
+          ? `<ul style="list-style: none; padding: 0; margin: 0;">${section.bullets
+              .map(
+                (b) =>
+                  `<li style="margin-bottom: 8px; line-height: 1.6; color: #334155; display: flex; align-items: flex-start; gap: 8px;"><span style="color: #6366f1; font-weight: bold;">✓</span> <span>${escapeHtml(b)}</span></li>`
+              )
+              .join('')}</ul>`
+          : '';
+      return `
+          <section style="background-color: #ffffff; border-radius: 18px; border: 1px solid #e2e8f0; padding: 22px 24px; margin-bottom: 28px;">
+            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 14px 0;">${escapeHtml(section.heading)}</h2>
+            ${paragraphsHtml}
+            ${bulletsHtml}
+          </section>`;
+    })
+    .join('');
+
   const faqsHtml = rich.faqs
     .map(
       (faq) => `
@@ -444,6 +498,8 @@ function renderCrawlableToolPage(tool: ToolSeoInfo, rich: ToolArticleContent): s
             </h2>
             <div>${audienceHtml}</div>
           </section>
+
+          ${guideSectionsHtml}
 
           <!-- FAQs Section -->
           <section style="margin-bottom: 28px;">
