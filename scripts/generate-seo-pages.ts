@@ -31,25 +31,28 @@ async function generateSeoPages() {
 
   for (const tool of tools) {
     const toolHtml = injectSeoTagsIntoHtml(baseHtml, tool);
+    const isLegal = ['about', 'contact', 'privacy', 'terms'].includes(tool.slug);
 
-    // 1. Write dist/tools/[slug]/index.html (directory style)
-    const toolSubDir = path.resolve(toolsDir, tool.slug);
-    if (!fs.existsSync(toolSubDir)) {
-      fs.mkdirSync(toolSubDir, { recursive: true });
-    }
-    fs.writeFileSync(path.resolve(toolSubDir, 'index.html'), toolHtml, 'utf-8');
-
-    // 2. Also write dist/tools/[slug].html (clean URL style)
-    fs.writeFileSync(path.resolve(toolsDir, `${tool.slug}.html`), toolHtml, 'utf-8');
-
-    // 3. For legal and trust pages, also write at root level: dist/[slug].html and dist/[slug]/index.html
-    if (['about', 'contact', 'privacy', 'terms'].includes(tool.slug)) {
+    if (isLegal) {
+      // Legal pages live ONLY at root (/contact). Previously they were
+      // also written under dist/tools/<slug>, creating duplicate URLs
+      // (/tools/contact) that Search Console reported as
+      // alternate-canonical. Server now 301-redirects those to root.
       const rootLegalDir = path.resolve(distDir, tool.slug);
       if (!fs.existsSync(rootLegalDir)) {
         fs.mkdirSync(rootLegalDir, { recursive: true });
       }
       fs.writeFileSync(path.resolve(rootLegalDir, 'index.html'), toolHtml, 'utf-8');
-      fs.writeFileSync(path.resolve(distDir, `${tool.slug}.html`), toolHtml, 'utf-8');
+    } else {
+      // Tool pages: dist/tools/[slug]/index.html only. Flat
+      // dist/tools/[slug].html duplicates were dropped for the same
+      // alternate-canonical reason; the server serves the folder file
+      // for the canonical /tools/[slug] URL.
+      const toolSubDir = path.resolve(toolsDir, tool.slug);
+      if (!fs.existsSync(toolSubDir)) {
+        fs.mkdirSync(toolSubDir, { recursive: true });
+      }
+      fs.writeFileSync(path.resolve(toolSubDir, 'index.html'), toolHtml, 'utf-8');
     }
 
     generatedCount++;
@@ -63,13 +66,63 @@ async function generateSeoPages() {
   fs.writeFileSync(indexHtmlPath, homeHtml, 'utf-8');
   console.log('  ✓ Generated: / (homepage with static links to all tools)');
 
-  // Ensure sitemap.xml and robots.txt are in dist
-  const publicSitemap = path.resolve(rootDir, 'public', 'sitemap.xml');
-  const distSitemap = path.resolve(distDir, 'sitemap.xml');
-  if (fs.existsSync(publicSitemap)) {
-    fs.copyFileSync(publicSitemap, distSitemap);
-    console.log('  ✓ Copied: sitemap.xml to dist/');
-  }
+  // Generate sitemap.xml from the SEO registry so it always lists exactly
+  // the canonical public URLs: homepage + 27 tools + 4 legal pages = 32.
+  // id-card-joiner is intentionally excluded (folded into Ultra Digital
+  // Studio, not a sitemap URL). lastmod is honest per page: update
+  // CHANGED_LASTMOD below only for pages whose content actually changed.
+  const CHANGED_LASTMOD: Record<string, string> = {
+    // Phase 1 guide/internal-link update, 2026-12-26
+    home: '2026-12-26',
+    'cv-maker': '2026-12-26',
+    'pdf-toolkit': '2026-12-26',
+    'job-photo-signature-resizer': '2026-12-26',
+    'age-calc': '2026-12-26',
+    'typing-test': '2026-12-26',
+    'bangla-status': '2026-12-26',
+    'bd-online-portal': '2026-12-26',
+    'name-reveal': '2026-12-26',
+    'golpo-ghor': '2026-12-26',
+    'bangla-text-converter': '2026-12-26',
+    'application-writer': '2026-12-26',
+  };
+  const PREVIOUS_LASTMOD_2026_11_29 = new Set([
+    'studymate-bd', 'all-form-fillup', 'bangla-quiz', 'prepaid-meter',
+    'voter-transfer-form', 'invoice-maker',
+  ]);
+  const TIER1_SLUGS = new Set([
+    'pdf-toolkit', 'cv-maker', 'job-photo-signature-resizer',
+    'age-calc', 'bangla-status', 'bd-online-portal',
+  ]);
+  const sitemapEntries = [
+    { slug: 'home', loc: HOMEPAGE_SEO.canonicalUrl, priority: '1.0', changefreq: 'daily' },
+    ...tools
+      .filter((t) => t.slug !== 'id-card-joiner')
+      .map((t) => ({
+        slug: t.slug,
+        loc: t.canonicalUrl,
+        priority: TIER1_SLUGS.has(t.slug)
+          ? '0.9'
+          : ['about', 'contact', 'privacy', 'terms'].includes(t.slug)
+            ? '0.5'
+            : '0.8',
+        changefreq: 'weekly',
+      })),
+  ];
+  const sitemapXml =
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    sitemapEntries
+      .map((e) => {
+        const lastmod =
+          CHANGED_LASTMOD[e.slug] ||
+          (PREVIOUS_LASTMOD_2026_11_29.has(e.slug) ? '2026-11-29' : '2026-11-16');
+        return `  <url>\n    <loc>${e.loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`;
+      })
+      .join('\n') +
+    '\n</urlset>\n';
+  fs.writeFileSync(path.resolve(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
+  console.log(`  ✓ Generated: sitemap.xml (${sitemapEntries.length} URLs) in dist/`);
 
   const publicRobots = path.resolve(rootDir, 'public', 'robots.txt');
   const distRobots = path.resolve(distDir, 'robots.txt');
