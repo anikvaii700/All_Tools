@@ -46,10 +46,10 @@ export const TOOLS_SEO_REGISTRY: Record<string, ToolSeoInfo> = {
   'bd-online-portal': {
     id: 'bd-online-portal',
     slug: 'bd-online-portal',
-    title: 'BD Online Portal – সরকারি সেবা ও চাকরির ওয়েবসাইট',
-    h1: 'BD Online Portal – সরকারি সেবা ও চাকরির ওয়েবসাইট',
+    title: 'BD Online Portal – সরকারি সেবার ওয়েবসাইটের লিংক ডিরেক্টরি',
+    h1: 'BD Online Portal – সরকারি সেবার ওয়েবসাইটের লিংক ডিরেক্টরি',
     description:
-      'বাংলাদেশের সরকারি ও বেসরকারি অনলাইন সেবা, চাকরির ওয়েবসাইট, NID সহায়তা এবং প্রয়োজনীয় ডিজিটাল সেবা খুঁজুন এক জায়গায়।',
+      'NID, পাসপোর্ট, ভূমি ও চাকরিসহ সরকারি সেবার অফিসিয়াল ওয়েবসাইটের লিংক এক জায়গায় খুঁজুন। এটি বেসরকারি ডিরেক্টরি, সরকারি ওয়েবসাইট নয়।',
     path: '/tools/bd-online-portal',
     canonicalUrl: 'https://tools.mosafabd.com/tools/bd-online-portal',
     ogImage: DEFAULT_OG_IMAGE,
@@ -543,8 +543,8 @@ export function generateSchemaJsonLd(info: ToolSeoInfo): Record<string, any> {
         logo: {
           '@type': 'ImageObject',
           url: `${SITE_BASE_URL}/logo.png`,
-          width: 1024,
-          height: 1024,
+          width: 512,
+          height: 512,
         },
       },
       {
