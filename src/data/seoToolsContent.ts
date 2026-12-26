@@ -1,3 +1,11 @@
+import { TOOL_GUIDE_OVERRIDES, EXTRA_TOOL_CONTENT } from './toolGuides';
+
+export interface ToolGuideSection {
+  heading: string;
+  paragraphs?: string[];
+  bullets?: string[];
+}
+
 export interface ToolArticleContent {
   slug: string;
   headline: string;
@@ -8,6 +16,8 @@ export interface ToolArticleContent {
   targetAudience: string[];
   faqs: Array<{ q: string; a: string }>;
   relatedSlugs: string[];
+  /** Long-form guide sections rendered below the tool (Phase 1, 2026-12-26). */
+  guideSections?: ToolGuideSection[];
 }
 
 export const TOOLS_RICH_CONTENT: Record<string, ToolArticleContent> = {
@@ -1099,3 +1109,19 @@ export const TOOLS_RICH_CONTENT: Record<string, ToolArticleContent> = {
     relatedSlugs: ['job-photo-signature-resizer', 'poster-studio', 'cv-maker', 'pdf-toolkit'],
   },
 };
+
+// Indexing fix Phase 1 (2026-12-26): merge long-form guide content below
+// tool pages. Overrides replace summary/steps/FAQs where a fuller guide
+// exists; EXTRA_TOOL_CONTENT adds entries for tools that previously fell
+// back to thin default content (age-calc, typing-test). The same merged
+// data feeds the visible SeoArticle and the prerendered SEO HTML.
+for (const [slug, extra] of Object.entries(EXTRA_TOOL_CONTENT)) {
+  if (!TOOLS_RICH_CONTENT[slug]) {
+    TOOLS_RICH_CONTENT[slug] = extra;
+  }
+}
+for (const [slug, override] of Object.entries(TOOL_GUIDE_OVERRIDES)) {
+  if (TOOLS_RICH_CONTENT[slug]) {
+    TOOLS_RICH_CONTENT[slug] = { ...TOOLS_RICH_CONTENT[slug], ...override };
+  }
+}
