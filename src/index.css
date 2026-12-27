@@ -462,6 +462,132 @@
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
+
+  /* Candidate Draft Helper Forms (Ka-2 & Form-Dha): isolated multi-page A4 print
+     with subtle non-removable watermark, top banner, and bottom footer on every page */
+  body.printing-candidate-draft {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  body.printing-candidate-draft .candidate-draft-print-area {
+    display: block !important;
+    position: static !important;
+    width: 210mm !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  body.printing-candidate-draft .candidate-draft-pages-wrapper {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    min-width: 0 !important;
+    width: 210mm !important;
+  }
+
+  body.printing-candidate-draft .candidate-draft-pages-wrapper > * {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  body.printing-candidate-draft .candidate-draft-page {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    position: relative !important;
+    width: 210mm !important;
+    min-height: 296mm !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    page-break-inside: auto !important;
+    break-inside: auto !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.printing-candidate-draft .candidate-draft-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+
+  body.printing-candidate-draft .candidate-draft-page * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.printing-candidate-draft .candidate-draft-page table {
+    border-collapse: collapse !important;
+  }
+
+  body.printing-candidate-draft .candidate-draft-page tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  body.printing-candidate-draft .candidate-draft-watermark {
+    display: grid !important;
+    visibility: visible !important;
+    overflow: hidden !important;
+    z-index: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.printing-candidate-draft .candidate-draft-banner {
+    display: block !important;
+    visibility: visible !important;
+    z-index: 30 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.printing-candidate-draft .candidate-draft-footer {
+    display: flex !important;
+    visibility: visible !important;
+    z-index: 30 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.printing-candidate-draft .candidate-draft-body {
+    position: relative !important;
+    z-index: 10 !important;
+  }
+
+  /* Ensure app wrapper padding/spacing doesn't create blank leading pages
+     and hide all non-draft chrome (nav, ShareButtons, SeoArticle, footer, widgets) */
+  body.printing-candidate-draft *:not(.candidate-draft-print-area):not(:has(.candidate-draft-print-area)):not(.candidate-draft-print-area *):not(script):not(style) {
+    display: none !important;
+  }
+
+  body.printing-candidate-draft #root,
+  body.printing-candidate-draft #root > div,
+  body.printing-candidate-draft #root > div > div,
+  body.printing-candidate-draft div:has(> .candidate-draft-print-area),
+  body.printing-candidate-draft div:has(> div > .candidate-draft-print-area) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+    gap: 0 !important;
+    background: #ffffff !important;
+    min-height: auto !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
 }
 
 /* Islamic Istighfar Dynamic Button Keyframes */

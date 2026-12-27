@@ -42,6 +42,7 @@ import {
   Briefcase,
   Layers,
   Store,
+  Landmark,
 } from 'lucide-react';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import { useAppUpdateSync } from './hooks/useAppUpdateSync';
@@ -118,7 +119,7 @@ function lazyWithRetry<T extends React.ComponentType<any>>(
   });
 }
 
-// Lazy-loaded 27 Tools for optimal bundle performance & lightning-fast initial page load
+// Lazy-loaded 28 Tools for optimal bundle performance & lightning-fast initial page load
 const TypingTest = lazyWithRetry(() => import('./components/TypingTest').then((m) => ({ default: m.TypingTest })), 'TypingTest');
 const AgeCalculator = lazyWithRetry(() => import('./components/AgeCalculator').then((m) => ({ default: m.AgeCalculator })), 'AgeCalculator');
 const BanglaStatusHub = lazyWithRetry(() => import('./components/BanglaStatusHub').then((m) => ({ default: m.BanglaStatusHub })), 'BanglaStatusHub');
@@ -149,6 +150,7 @@ const UltraDigitalStudio = lazyWithRetry(() => import('./components/ultra-studio
 const LegalPagesModal = lazyWithRetry(() => import('./components/legal/LegalPagesModal').then((m) => ({ default: m.LegalPagesModal })), 'LegalPagesModal');
 const LegalPageBody = lazyWithRetry(() => import('./components/legal/LegalPagesModal').then((m) => ({ default: m.LegalPageBody })), 'LegalPageBody');
 const MyDigitalShopApp = lazyWithRetry(() => import('./shop/MyDigitalShopApp').then((m) => ({ default: m.MyDigitalShopApp })), 'MyDigitalShopApp');
+const ElectionOffice = lazyWithRetry(() => import('./components/election-office/ElectionOffice').then((m) => ({ default: m.ElectionOffice })), 'ElectionOffice');
 
 export type LegalPageId = 'about' | 'contact' | 'privacy' | 'terms' | null;
 
@@ -179,6 +181,7 @@ export type ToolId =
   | 'pdf-toolkit'
   | 'palmistry-ai'
   | 'bd-online-portal'
+  | 'election-office'
   | 'content-creator-studio'
   | 'my-digital-shop'
   | null;
@@ -209,6 +212,7 @@ export const VALID_TOOL_IDS: readonly ToolId[] = [
   'pdf-toolkit',
   'palmistry-ai',
   'bd-online-portal',
+  'election-office',
   'content-creator-studio',
   'entrepreneur-journey',
   'my-digital-shop',
@@ -294,7 +298,7 @@ export const TOOL_CATEGORIES: CategoryInfo[] = [
     name: 'All Tools',
     banglaName: 'সকল টুলস',
     icon: '🌐',
-    description: 'মোসাফার সকল ২৭টি ডিজিটাল টুলস',
+    description: 'মোসাফার সকল ২৮টি ডিজিটাল টুলস',
   },
   {
     id: 'government',
@@ -522,11 +526,37 @@ export default function App() {
     }, 2800);
   };
 
-  // Complete 26 Tools Registry organized by 6 approved categories
+  // Complete 28 Tools Registry organized by 6 approved categories
   const tools: ToolCardInfo[] = [
     // =========================================================================
-    // 1. Government & Citizen Services (সরকারি সেবা ও ফরম - ৪টি টুল)
+    // 1. Government & Citizen Services (সরকারি সেবা ও ফরম - ৫টি টুল)
     // =========================================================================
+    {
+      id: 'election-office',
+      title: 'Election Office (নির্বাচন অফিস ও NID সেবা)',
+      badge: '🏛️ NID সংশোধন, ফরম-২, ফরম-১৩ ও ভোটার সেবা',
+      badgeColor: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+      category: 'government',
+      iconBg: 'from-emerald-600 via-teal-600 to-green-700',
+      icon: <Landmark className="w-6 h-6 text-white" />,
+      description:
+        'NID সংশোধন সহকারী, ভোটার স্থানান্তর ফরম-১৩, ফরম-২, বায়োমেট্রিক ফরম-১, নতুন ভোটার প্রত্যয়নপত্র ও নির্বাচন অফিসের সকল সহায়ক সেবা এক জায়গায়, সম্পূর্ণ ফ্রি।',
+      deviceTarget: 'both',
+      deviceTag: '📱💻 কম্পিউটার ও মোবাইল ফ্রেন্ডলি',
+      keywords: [
+        'election office',
+        'নির্বাচন অফিস',
+        'nid সংশোধন',
+        'ভোটার স্থানান্তর',
+        'ফরম ১৩',
+        'ফরম ২',
+        'voter transfer',
+        'nid correction',
+        'নির্বাচন কমিশন',
+        'নতুন ভোটার',
+        'স্মার্ট কার্ড',
+      ],
+    },
     {
       id: 'bd-online-portal',
       title: 'MoSaFa BD Online Portal (বাংলাদেশ ডিরেক্টরি)',
@@ -1199,7 +1229,7 @@ export default function App() {
     },
   ];
 
-  // Growth fix (2026-11-30): all 27 tools now appear in the homepage grid,
+  // Growth fix (2026-11-30): all 28 tools now appear in the homepage grid,
   // including Job Photo Resizer and Poster Studio (previously hidden as
   // "consolidated" into Ultra Digital Studio, which made them undiscoverable).
   const homepageTools = tools;
@@ -1218,7 +1248,7 @@ export default function App() {
     return shuffled;
   };
 
-  // Tool list for homepage grid (all 27 tools)
+  // Tool list for homepage grid (all 28 tools)
   const [activeToolsList, setActiveToolsList] = useState<ToolCardInfo[]>(() =>
     IS_RANDOM_MODE ? shuffleTools(homepageTools) : homepageTools
   );
@@ -1698,8 +1728,23 @@ export default function App() {
   if (activeTool === 'palmistry-ai') {
     return wrapWithNavbar(<PalmistryAI onBackToHub={() => navigateToTool(null)} onShowToast={showToast} />);
   }
+  if (activeTool === 'election-office') {
+    return wrapWithNavbar(
+      <ElectionOffice
+        onBackToHub={() => navigateToTool(null)}
+        onShowToast={showToast}
+        onNavigateToTool={(t) => navigateToTool(t as ToolId)}
+      />
+    );
+  }
   if (activeTool === 'bd-online-portal') {
-    return wrapWithNavbar(<BdOnlinePortal onBackToHub={() => navigateToTool(null)} onShowToast={showToast} />);
+    return wrapWithNavbar(
+      <BdOnlinePortal
+        onBackToHub={() => navigateToTool(null)}
+        onShowToast={showToast}
+        onNavigateToTool={(t) => navigateToTool(t as ToolId)}
+      />
+    );
   }
   if (activeTool === 'content-creator-studio') {
     return wrapWithNavbar(<ContentCreatorStudio onBackToHub={() => navigateToTool(null)} onShowToast={showToast} />);
@@ -2090,7 +2135,7 @@ export default function App() {
               type="button"
               onClick={handleResetAllFilters}
               className="text-rose-700 hover:text-rose-950 font-bold shrink-0 text-xs px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/90 border border-rose-200 shadow-2xs hover:bg-white transition cursor-pointer flex items-center gap-1"
-              title="সকল ফিল্টার রিসেট করে ২৭টি টুলস দেখুন"
+              title="সকল ফিল্টার রিসেট করে ২৮টি টুলস দেখুন"
             >
               <span>✕</span>
               <span className="hidden sm:inline">সব ফিল্টার মুছুন</span>
@@ -2131,7 +2176,7 @@ export default function App() {
                 type="button"
                 onClick={handleResetAllFilters}
                 className="inline-flex items-center gap-1 text-[11px] bg-rose-50 text-rose-700 hover:bg-rose-100 font-bold px-2.5 py-0.5 rounded-full border border-rose-200 transition cursor-pointer"
-                title="সবগুলো ফিল্টার রিসেট করে ২৭টি টুলস দেখুন"
+                title="সবগুলো ফিল্টার রিসেট করে ২৮টি টুলস দেখুন"
               >
                 <span>✕ সব ফিল্টার মুছুন</span>
               </button>
@@ -2285,7 +2330,7 @@ export default function App() {
                 onClick={handleResetAllFilters}
                 className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 text-white font-bold text-xs hover:bg-rose-700 transition shadow-xs cursor-pointer active:scale-95"
               >
-                <span>✕ সব ফিল্টার মুছুন ও সকল ২৭টি টুল দেখুন</span>
+                <span>✕ সব ফিল্টার মুছুন ও সকল ২৮টি টুল দেখুন</span>
               </button>
             )}
           </div>

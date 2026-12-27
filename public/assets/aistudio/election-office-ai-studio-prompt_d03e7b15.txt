@@ -1,0 +1,250 @@
+====================================================================
+COPY EVERYTHING BELOW THIS LINE AND PASTE IT INTO GOOGLE AI STUDIO
+====================================================================
+
+You are working on my existing live website: MoSaFa Tools
+(https://tools.mosafabd.com/) — React + Vite + TypeScript + Tailwind,
+Express server (server.ts), deployed on Render. The site is in Bengali,
+100% free, no login (LOGIN_ENABLED=false in src/config.ts — do not
+change this).
+
+TASK: Add ONE new tool named "Election Office" (নির্বাচন অফিস) as a
+HUB page that brings together all my existing Election Commission /
+NID / voter related sub-tools in one place, nicely organized, with
+ZERO damage to my existing SEO.
+
+============================================================
+1. READ FIRST, THEN CODE (do not guess the structure)
+============================================================
+Before writing any code, read these existing files and follow their
+existing patterns exactly:
+- src/App.tsx            (ToolId type, VALID_TOOL_IDS, tools registry
+                          array for homepage cards, lazy imports,
+                          getInitialToolFromUrl, tool render switch)
+- src/data/seoToolsData.ts   (TOOLS_SEO_REGISTRY, HOMEPAGE_SEO)
+- src/data/seoToolsContent.ts (TOOLS_RICH_CONTENT)
+- src/data/toolGuides.ts     (guides shown below tool pages)
+- src/utils/seoHtmlRenderer.ts (static crawlable HTML, canonical,
+                          breadcrumb, JSON-LD injection)
+- scripts/generate-seo-pages.ts (static page + sitemap generation,
+                          CHANGED_LASTMOD map)
+- server.ts              (/tools/:slug SEO route handler)
+- src/components/BdOnlinePortal.tsx (it already contains an
+  'election-commission' sub-view with the NID assistant)
+- src/components/gov-offices/ (GovOfficeLogo, nid-assistant/
+  NidSimpleFormat, knowledgeBase/electionCommissionData.ts)
+- src/components/VoterTransferForm.tsx
+- src/components/all-form-fillup/ (AllFormFillup.tsx supports
+  ?template=<id> deep links; templatesData.ts)
+
+Reuse existing components and styles. Do NOT rewrite whole files,
+do NOT add new heavy dependencies, do NOT change the design system.
+Make the smallest clean diff that achieves the task, and at the end
+give me a list of every file you changed and why.
+
+============================================================
+2. THE GOLDEN SEO RULE — NOTHING EXISTING MOVES
+============================================================
+This is the most important rule. My site is already indexed by
+Google (27 tools, sitemap has 32 URLs). Therefore:
+- Do NOT rename, move, delete, or redirect ANY existing URL, slug,
+  title, H1, or canonical. Especially keep these exactly as they are:
+  /tools/voter-transfer-form, /tools/all-form-fillup,
+  /tools/bd-online-portal, /tools/job-photo-signature-resizer,
+  /tools/ultra-digital-studio and every other existing tool page.
+- The Election Office is a NEW additional page:
+  URL:       https://tools.mosafabd.com/tools/election-office
+  Tool id / slug: election-office
+  This becomes tool #28. Sitemap grows from 32 to 33 URLs.
+- Sub-tools are LINKED from the hub to their existing pages.
+  They are NOT copied into new duplicate pages. One tool = one URL.
+- No duplicate content pages, no alternate-canonical problems,
+  no noindex anywhere, no soft-404. Unknown slugs must still 404.
+
+============================================================
+3. WHAT GOES INSIDE THE ELECTION OFFICE HUB
+============================================================
+Build src/components/election-office/ElectionOffice.tsx (lazy-loaded
+in App.tsx exactly like the other tools). Page structure:
+
+A) Header: back button + home button (same pattern as other tools),
+   H1: "Election Office – নির্বাচন অফিস ও NID সেবা"
+   Short intro line in Bengali explaining this page collects voter,
+   NID correction and Election Commission form tools in one place.
+   A search box that filters the sub-tool cards below (Bengali +
+   English keywords).
+
+B) Section 1 — NID সংশোধন সহকারী (NID Correction Assistant):
+   The NID assistant that currently lives inside BdOnlinePortal as
+   the 'election-commission' sub-view (NidSimpleFormat + gov-offices
+   knowledge base) becomes a first-class section/card of this hub.
+   Reuse the existing component — do not duplicate its code.
+   In BdOnlinePortal, replace that sub-view entry with a card/link
+   that navigates to /tools/election-office, so there is only ONE
+   home for the NID assistant and nothing breaks for old visitors.
+
+C) Section 2 — ভোটার সেবা ও ফরম (Voter services & forms) — cards
+   linking to the EXISTING pages / deep links:
+   1. ভোটার এলাকা স্থানান্তর ফরম-১৩  -> /tools/voter-transfer-form
+   2. এনআইডি সংশোধন ফরম-২          -> /tools/all-form-fillup?template=voter-form-2
+   3. ভোটার স্থানান্তর ফরম-১৩ (All Form) -> /tools/all-form-fillup?template=voter-form-13
+   4. বায়োমেট্রিক আপডেট ফরম-১        -> /tools/all-form-fillup?template=voter-form-1
+   5. বাড়ির মালিকের প্রত্যয়নপত্র (নতুন ভোটার) -> /tools/all-form-fillup?template=landlord-voter-certificate
+   6. ছবি ও স্বাক্ষর পরিবর্তনের প্রত্যয়নপত্র   -> /tools/all-form-fillup?template=photo-sign-certificate
+   7. NID সার্ভার কপি সরবরাহের আবেদন  -> /tools/all-form-fillup?template=nid-server-copy-application
+   Verify each template id against templatesData.ts before linking;
+   if an id differs, use the real id from the code — never invent one.
+   Each card: Bengali title, 1-line Bengali description, small badge
+   (e.g. "ফরম-১৩"), and it must be a real <a href="..."> link
+   (crawlable), not only an onClick div.
+
+D) Section 3 — অফিসিয়াল ওয়েবসাইট (Official websites):
+   External link cards (target="_blank" rel="noopener noreferrer"):
+   - NID সেবা: https://services.nidw.gov.bd/
+   - বাংলাদেশ নির্বাচন কমিশন: https://www.ecs.gov.bd/
+   Verify these URLs from the existing code/data first; use what the
+   code already uses if it differs.
+
+E) Section 4 — সম্পর্কিত টুল (Related tools) — link only:
+   - BD Online Portal -> /tools/bd-online-portal
+   - All Form Fillup  -> /tools/all-form-fillup
+   - Job Photo & Signature Resizer -> /tools/job-photo-signature-resizer
+   - ID Card Joiner (inside Ultra Digital Studio) -> /tools/ultra-digital-studio
+
+F) Trust / disclaimer box (visible on the page, in Bengali):
+   "সতর্কতা: MoSaFa Tools কোনো সরকারি ওয়েবসাইট নয়। এটি শুধু ফরম
+   তৈরি ও তথ্য জানার সহায়ক টুল। NID সংশোধন, ভোটার স্থানান্তরসহ সব
+   মূল আবেদন নির্বাচন কমিশনের অফিসিয়াল ওয়েবসাইট ও উপজেলা নির্বাচন
+   অফিসের মাধ্যমে করতে হবে। কারো কাছে OTP, পাসওয়ার্ড বা টাকা
+   দেবেন না।"
+   Never present this page as a government/official website.
+   No fake reviews, no fake ratings, no invented fees or rules.
+   If any fee/rule text is reused from the existing knowledge base,
+   keep it as-is and add "সর্বশেষ তথ্য অফিসিয়াল ওয়েবসাইটে যাচাই করুন".
+
+G) SEO guide content below the hub (same pattern as other tools):
+   Add a Bengali guide article under the tool (via toolGuides /
+   SeoArticle pattern): what the Election Office hub is, which form
+   is for which কাজ (ফরম-১, ফরম-২, ফরম-১৩ difference), step-by-step
+   how to use each sub-tool, common mistakes, and 5-6 FAQ
+   (e.g. "ভোটার এলাকা পরিবর্তন করতে কোন ফরম লাগে?",
+   "NID সংশোধন কোথায় করতে হয়?", "এই ওয়েবসাইট কি সরকারি?").
+   600-900 words, natural Bengali, no keyword stuffing.
+
+============================================================
+4. HOMEPAGE & NAVIGATION CHANGES
+============================================================
+- Add "Election Office (নির্বাচন অফিস)" as a homepage tool card in
+  the Government & Citizen Services category, FIRST in that category,
+  with Bengali description, badge, icon (lucide Landmark or IdCard),
+  and search keywords (election office, নির্বাচন অফিস, nid সংশোধন,
+  ভোটার স্থানান্তর, ফরম ১৩, ফরম ২, voter transfer, nid correction,
+  নির্বাচন কমিশন, নতুন ভোটার, স্মার্ট কার্ড).
+- Keep the BD Online Portal and All Form Fillup homepage cards
+  (they are not only election tools). You may remove the separate
+  Voter Transfer Form homepage card ONLY if the Election Office card
+  replaces it in the same category — but its page and URL stay live
+  and linked from the hub either way. Tell me in your summary which
+  option you chose and why.
+- Update every place that says "27 tools" to 28 (homepage text,
+  comments, meta) — search the codebase, do not miss any, and do
+  not claim a count that is not true.
+- Internal links BACK to the hub: add one natural Bengali link to
+  /tools/election-office from the guide/content area of
+  voter-transfer-form, all-form-fillup and bd-online-portal pages
+  (anchor text like "সব নির্বাচন অফিস সেবা এক জায়গায় দেখুন").
+  Do not change their existing titles/H1/canonicals to do this.
+
+============================================================
+5. SEO REGISTRATION (follow the existing system exactly)
+============================================================
+a) src/data/seoToolsData.ts — add to TOOLS_SEO_REGISTRY:
+   id/slug: 'election-office'
+   title: 'Election Office – নির্বাচন অফিস, NID সংশোধন ও ভোটার ফরম'
+   h1: 'Election Office – নির্বাচন অফিস ও NID সেবা'
+   description (150-160 chars, Bengali, honest): mention NID সংশোধন
+     সহকারী, ভোটার স্থানান্তর ফরম-১৩, ফরম-২, নতুন ভোটার প্রত্যয়নপত্র
+     — সব এক জায়গায়, ফ্রি।
+   path: '/tools/election-office'
+   canonicalUrl: 'https://tools.mosafabd.com/tools/election-office'
+     (no trailing slash — match the existing canonical style)
+   category: 'Government & Legal'
+   keywords: election office, নির্বাচন অফিস, nid correction,
+     এনআইডি সংশোধন, voter transfer form, ভোটার স্থানান্তর,
+     ফরম ১৩, ফরম ২, নতুন ভোটার, নির্বাচন কমিশন, smart card
+   ogImage: use the existing DEFAULT_OG_IMAGE unless per-tool OG
+     images already exist as a pattern — follow the pattern.
+
+b) src/data/seoToolsContent.ts — add rich content entry for
+   election-office in the same shape as other tools.
+
+c) Static crawlable HTML: scripts/generate-seo-pages.ts +
+   src/utils/seoHtmlRenderer.ts must generate
+   dist/tools/election-office/index.html whose static HTML contains
+   the title, meta description, canonical, ONE h1, breadcrumb
+   (Home > Election Office) and REAL <a href> links to every
+   sub-tool listed in section 3C/3E — Google must see the hub's
+   links without running JavaScript. Homepage static HTML must
+   also link to /tools/election-office.
+
+d) Structured data: extend the existing JSON-LD pattern for this
+   page with CollectionPage + ItemList (the sub-tools with their
+   real URLs) + BreadcrumbList. Do NOT add fake AggregateRating,
+   Review, or any rating I do not have.
+
+e) Sitemap: generated sitemap.xml must now contain 33 canonical
+   URLs including https://tools.mosafabd.com/tools/election-office.
+   In CHANGED_LASTMOD, set an honest lastmod (today's date) ONLY for
+   election-office, home, and the pages whose content actually
+   changed (voter-transfer-form, all-form-fillup, bd-online-portal
+   if you touched them). Do not fake-refresh other pages' dates.
+
+f) server.ts: /tools/election-office must return HTTP 200 with the
+   prerendered page (the generic registry-driven route should handle
+   it — verify, and only touch server.ts if truly needed).
+   /tools/election-office/ (trailing slash) must not create a
+   duplicate indexable page — same behaviour as other tools.
+   Unknown slugs still return a real 404.
+
+============================================================
+6. UX / QUALITY RULES
+============================================================
+- Mobile-first, fully responsive; cards in a clean grid like the
+  homepage; Bengali font rendering must stay correct.
+- Lazy-load the new component like other tools; do not increase the
+  homepage bundle with hub-only code.
+- Everything stays 100% free: no login prompt, no paywall,
+  no download fee anywhere in the new page.
+- No secret keys, no personal data, no analytics removal.
+  Keep GA4 and existing meta exactly as they are on other pages.
+- Accessibility: real links/buttons, aria-labels where the existing
+  code uses them, sufficient colour contrast.
+
+============================================================
+7. VERIFY BEFORE YOU SAY "DONE" (run all of these)
+============================================================
+1. npm run lint  (tsc --noEmit) — must pass with no errors.
+2. npm run build — must pass; confirm the build log shows the
+   election-office page generated and sitemap with 33 URLs.
+3. Check dist/tools/election-office/index.html contains: correct
+   <title>, meta description, canonical (no trailing slash), one
+   <h1>, breadcrumb, and <a href> links to all sub-tools.
+4. Check dist/sitemap.xml contains election-office exactly once and
+   still contains all 32 previous URLs unchanged.
+5. Click-test (in preview): homepage Election Office card opens the
+   hub; every sub-tool card opens the correct existing page/deep
+   link (form templates open pre-selected); back/home buttons work;
+   BD Online Portal no longer shows a duplicate NID assistant and
+   its Election card leads to the hub; search filter works in
+   Bengali and English; page looks correct on mobile width.
+6. Confirm no existing tool page changed its URL, title or
+   canonical (diff check) and LOGIN_ENABLED is still false.
+
+============================================================
+8. YOUR FINAL REPORT TO ME
+============================================================
+Reply with: (1) list of changed/created files, (2) confirmation of
+each verification step above with its actual result, (3) the new
+URL and sitemap count, (4) anything you could NOT verify — say
+"যাচাই দরকার" instead of guessing. Do not deploy or push to main;
+I will review first.

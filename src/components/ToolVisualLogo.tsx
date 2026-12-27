@@ -11,6 +11,35 @@ interface ToolVisualLogoProps {
  */
 export const ToolVisualLogo: React.FC<ToolVisualLogoProps> = ({ toolId, className = 'w-24 h-24 sm:w-28 sm:h-28' }) => {
   switch (toolId) {
+    // 0. Election Office Hub (Ballot Box / Election Commission Emblem + NID Card)
+    case 'election-office':
+      return (
+        <svg viewBox="0 0 120 120" className={className} aria-hidden="true">
+          <defs>
+            <linearGradient id="electionHubBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#047857" />
+              <stop offset="100%" stopColor="#0f766e" />
+            </linearGradient>
+          </defs>
+          <rect x="8" y="8" width="104" height="104" rx="26" fill="url(#electionHubBg)" />
+          {/* Classical Pillars / Commission Building Top */}
+          <polygon points="24,42 60,24 96,42" fill="#ecfdf5" />
+          <rect x="26" y="42" width="68" height="5" rx="1.5" fill="#a7f3d0" />
+          {/* Smart NID Card Center */}
+          <rect x="22" y="52" width="76" height="44" rx="8" fill="#ffffff" />
+          <rect x="22" y="52" width="76" height="9" rx="4" fill="#16a34a" />
+          <rect x="29" y="66" width="18" height="22" rx="3" fill="#bbf7d0" />
+          <circle cx="38" cy="73" r="4.2" fill="#047857" />
+          <path d="M31.5 85.5c1.2-4 11.8-4 13 0" fill="#047857" />
+          <rect x="53" y="68" width="38" height="4.5" rx="2" fill="#94a3b8" />
+          <rect x="53" y="76" width="28" height="4" rx="2" fill="#cbd5e1" />
+          <rect x="53" y="84" width="33" height="3.5" rx="1.7" fill="#e2e8f0" />
+          {/* Red Verification Badge */}
+          <circle cx="92" cy="30" r="12" fill="#e11d48" stroke="#ffffff" strokeWidth="2.5" />
+          <path d="M87.5 30l3.2 3.2 6.2-6.5" stroke="#ffffff" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+
     // 1. BD Online Portal (Bangladesh Flag + Govt Building)
     case 'bd-online-portal':
       return (

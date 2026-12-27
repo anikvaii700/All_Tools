@@ -37,7 +37,6 @@ import {
   BdServiceItem,
 } from '../data/bdServicesData';
 import { GovOfficeLogo } from './gov-offices/GovOfficeLogo';
-import { NidSimpleFormat } from './gov-offices/nid-assistant/NidSimpleFormat';
 import { JobPhotoSignatureResizer } from './job-resizer/JobPhotoSignatureResizer';
 import { SubToolVisualLogo } from './SubToolVisualLogo';
 import { ToolVisualLogo } from './ToolVisualLogo';
@@ -48,6 +47,7 @@ export interface BdOnlinePortalProps {
   onBackToHub: () => void;
   onShowToast?: (msg: string, icon?: string) => void;
   initialSubView?: BdPortalSubView;
+  onNavigateToTool?: (toolId: string) => void;
 }
 
 const FAVORITES_STORAGE_KEY = 'mosafa_bd_portal_favorites_v1';
@@ -57,14 +57,34 @@ export const BdOnlinePortal: React.FC<BdOnlinePortalProps> = ({
   onBackToHub,
   onShowToast,
   initialSubView = 'portal',
+  onNavigateToTool,
 }) => {
-  const [activeSubView, setActiveSubView] = useState<BdPortalSubView>(initialSubView);
+  const [activeSubView, setActiveSubView] = useState<BdPortalSubView>(
+    initialSubView === 'election-commission' ? 'portal' : initialSubView
+  );
 
   useEffect(() => {
+    if (initialSubView === 'election-commission') {
+      if (onNavigateToTool) {
+        onNavigateToTool('election-office');
+      } else if (typeof window !== 'undefined') {
+        window.location.replace('/tools/election-office');
+      }
+      return;
+    }
     if (initialSubView) {
       setActiveSubView(initialSubView);
     }
-  }, [initialSubView]);
+  }, [initialSubView, onNavigateToTool]);
+
+  const handleOpenElectionOffice = () => {
+    onShowToast?.('Election Office – নির্বাচন অফিস সেবায় আপনাকে স্বাগতম!', '🗳️');
+    if (onNavigateToTool) {
+      onNavigateToTool('election-office');
+    } else if (typeof window !== 'undefined') {
+      window.location.href = '/tools/election-office';
+    }
+  };
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilterTab, setActiveFilterTab] = useState<'all' | 'favorites' | 'recents' | 'govt' | 'jobs'>('all');
@@ -277,98 +297,6 @@ export const BdOnlinePortal: React.FC<BdOnlinePortalProps> = ({
       'teletalk'.includes(q)
     );
   }, [searchQuery, activeFilterTab]);
-
-  // If election commission workspace subview is active, render the full NID assistant
-  if (activeSubView === 'election-commission') {
-    return (
-      <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans">
-        {/* Universal Top Bar: শুধুমাত্র ২টি বাটন: ১। "পিছনে যান" এবং ২। "হোমে ফিরে যান" */}
-        <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3">
-            <div className="flex items-center justify-between gap-3">
-              {/* ১। পিছনে যান */}
-              <button
-                type="button"
-                onClick={() => setActiveSubView('portal')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition active:scale-95 cursor-pointer border border-slate-200 shadow-2xs"
-                title="বিডি অনলাইন পোর্টালে ফিরে যান"
-              >
-                <ArrowLeft className="w-4 h-4 stroke-[2.5] text-slate-700" />
-                <span>পিছনে যান</span>
-              </button>
-
-              {/* ২। হোমে ফিরে যান */}
-              <button
-                type="button"
-                onClick={onBackToHub}
-                className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-xl bg-gradient-to-r from-rose-600 via-pink-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-bold transition active:scale-95 cursor-pointer shadow-xs"
-                title="হোম পেইজে ফিরে যান"
-              >
-                <Home className="w-4 h-4 stroke-[2.5] text-white" />
-                <span>হোমে ফিরে যান</span>
-              </button>
-            </div>
-          </div>
-        </header>
-
-        {/* Election Commission Workspace Container */}
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1 w-full space-y-6 sm:space-y-8">
-          {/* Active Office Status Indicator */}
-          <div className="flex items-center justify-between gap-3 bg-white px-4 py-2.5 rounded-2xl border border-slate-200 shadow-xs">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700">
-              <Building2 className="w-4 h-4 text-emerald-600" />
-              <span>MoSaFa BD Online Portal • সরকারি সেবা ডেস্ক</span>
-            </div>
-
-            <span className="text-xs text-emerald-700 font-bold bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>সক্রিয় দপ্তর: বাংলাদেশ নির্বাচন কমিশন</span>
-            </span>
-          </div>
-
-          {/* Selected Office Header Banner */}
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-7">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex items-start gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-200 p-1 flex items-center justify-center shrink-0 shadow-md">
-                  <GovOfficeLogo officeId="election-commission" size="md" />
-                </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-                      বাংলাদেশ নির্বাচন কমিশন
-                    </h2>
-                    <span className="text-xs text-slate-500">(Bangladesh Election Commission)</span>
-                    <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold px-2 py-0.5 rounded">
-                      ১২টি সংশোধন সেবা প্রস্তুত
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed">
-                    জাতীয় পরিচয়পত্র (NID) সংশোধন, ভোটার এলাকার স্থানান্তর, নতুন ভোটার নিবন্ধন, হারানো কার্ড রিশ্যিউ এবং নির্বাচন কমিশনের সকল বিধিমালা ও ফি সহায়িকা।
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 self-start md:self-center">
-                <a
-                  href="https://services.nidw.gov.bd"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-xs"
-                >
-                  <span>services.nidw.gov.bd</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* Complete Election Commission NID Assistant & Forms Tool (All preserved 100%) */}
-          <NidSimpleFormat onShowToast={onShowToast || ((m) => {})} />
-        </main>
-      </div>
-    );
-  }
 
   // If job photo signature resizer subview is active, render JobPhotoSignatureResizer
   if (activeSubView === 'job-photo-resizer') {
@@ -602,12 +530,7 @@ export const BdOnlinePortal: React.FC<BdOnlinePortalProps> = ({
                   </span>
                 </div>
                 <div className="max-w-sm sm:max-w-md">
-                  <ElectionOfficeCard
-                    onStart={() => {
-                      setActiveSubView('election-commission');
-                      onShowToast?.('বাংলাদেশ নির্বাচন কমিশন সেবায় আপনাকে স্বাগতম!', '🗳️');
-                    }}
-                  />
+                  <ElectionOfficeCard onStart={handleOpenElectionOffice} />
                 </div>
               </div>
             )}
@@ -734,12 +657,7 @@ export const BdOnlinePortal: React.FC<BdOnlinePortalProps> = ({
                   </span>
                 </div>
                 <div className="max-w-sm sm:max-w-md">
-                  <ElectionOfficeCard
-                    onStart={() => {
-                      setActiveSubView('election-commission');
-                      onShowToast?.('বাংলাদেশ নির্বাচন কমিশন সেবায় আপনাকে স্বাগতম!', '🗳️');
-                    }}
-                  />
+                  <ElectionOfficeCard onStart={handleOpenElectionOffice} />
                 </div>
               </div>
             )}
@@ -808,12 +726,7 @@ export const BdOnlinePortal: React.FC<BdOnlinePortalProps> = ({
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4">
                 {/* 1. Exact Election Commission Office Card from Screenshot 2 */}
-                <ElectionOfficeCard
-                  onStart={() => {
-                    setActiveSubView('election-commission');
-                    onShowToast?.('বাংলাদেশ নির্বাচন কমিশন সেবায় আপনাকে স্বাগতম!', '🗳️');
-                  }}
-                />
+                <ElectionOfficeCard onStart={handleOpenElectionOffice} />
 
                 {/* 2. Exact Teletalk Job Photo & Signature Resizer Card */}
                 <JobPhotoResizerCard
@@ -1016,10 +929,13 @@ interface ElectionOfficeCardProps {
 
 const ElectionOfficeCard: React.FC<ElectionOfficeCardProps> = ({ onStart, className = '' }) => {
   return (
-    <button
-      type="button"
-      onClick={onStart}
-      className={`group bg-white rounded-2xl p-5 sm:p-6 border border-emerald-300/90 hover:border-emerald-500 hover:shadow-lg hover:-translate-y-1 transition-all duration-200 cursor-pointer flex flex-col items-center justify-center text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${className}`}
+    <a
+      href="/tools/election-office"
+      onClick={(e) => {
+        e.preventDefault();
+        onStart();
+      }}
+      className={`group bg-white rounded-2xl p-5 sm:p-6 border border-emerald-300/90 hover:border-emerald-500 hover:shadow-lg hover:-translate-y-1 transition-all duration-200 cursor-pointer flex flex-col items-center justify-center text-center no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${className}`}
     >
       <div className="mb-3.5 transform transition-transform duration-200 group-hover:scale-105">
         <GovOfficeLogo officeId="election-commission" size="lg" />
@@ -1027,7 +943,7 @@ const ElectionOfficeCard: React.FC<ElectionOfficeCardProps> = ({ onStart, classN
       <h3 className="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors leading-snug">
         নির্বাচন অফিস (NID সেবা)
       </h3>
-    </button>
+    </a>
   );
 };
 

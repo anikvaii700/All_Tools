@@ -202,7 +202,8 @@ export const TOOL_GUIDE_OVERRIDES: Record<string, Partial<ToolArticleContent>> =
       { q: 'এই ডিরেক্টরি ব্যবহারে কি ফি লাগে?', a: 'না, ডিরেক্টরিটি সম্পূর্ণ ফ্রি। কোনো সরকারি সেবায় ফি থাকলে তা অফিসিয়াল ওয়েবসাইটের নির্দেশনা অনুযায়ী সেখানেই দিতে হয়, এখানে নয়।' },
       { q: 'কোনো লিংক ভুল বা বন্ধ পেলে কী করব?', a: 'সরাসরি সংশ্লিষ্ট দপ্তরের অফিসিয়াল ওয়েবসাইটে গিয়ে সেবাটি খুঁজুন। লিংক বদলে গেলে ডিরেক্টরি হালনাগাদ হতে কিছুটা সময় লাগতে পারে।' },
     ],
-    relatedSlugs: ['voter-transfer-form', 'age-calc', 'job-photo-signature-resizer', 'application-writer'],
+    relatedSlugs: ['election-office', 'voter-transfer-form', 'age-calc', 'job-photo-signature-resizer', 'application-writer'],
+    hubLink: { href: '/tools/election-office', text: 'সব নির্বাচন অফিস সেবা এক জায়গায় দেখুন' },
   },
 
   // Indexed pages: point internal links at Tier 1 pages.

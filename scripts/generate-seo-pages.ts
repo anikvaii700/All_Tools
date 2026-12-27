@@ -11,7 +11,7 @@ const distDir = path.resolve(rootDir, 'dist');
 const indexHtmlPath = path.resolve(distDir, 'index.html');
 
 async function generateSeoPages() {
-  console.log('[SEO Generator] Starting static HTML generation for all 26 tools...');
+  console.log('[SEO Generator] Starting static HTML generation for all 28 tools...');
 
   if (!fs.existsSync(indexHtmlPath)) {
     console.error('[SEO Generator] dist/index.html not found! Run vite build first.');
@@ -67,13 +67,17 @@ async function generateSeoPages() {
   console.log('  ✓ Generated: / (homepage with static links to all tools)');
 
   // Generate sitemap.xml from the SEO registry so it always lists exactly
-  // the canonical public URLs: homepage + 27 tools + 4 legal pages = 32.
+  // the canonical public URLs: homepage + 28 tools + 4 legal pages = 33.
   // id-card-joiner is intentionally excluded (folded into Ultra Digital
   // Studio, not a sitemap URL). lastmod is honest per page: update
   // CHANGED_LASTMOD below only for pages whose content actually changed.
   const CHANGED_LASTMOD: Record<string, string> = {
     // Phase 1 guide/internal-link update, 2026-12-26
     home: '2026-12-26',
+    'election-office': '2026-12-27',
+    'voter-transfer-form': '2026-12-26',
+    'all-form-fillup': '2026-12-26',
+    'about': '2026-12-26',
     'cv-maker': '2026-12-26',
     'pdf-toolkit': '2026-12-26',
     'job-photo-signature-resizer': '2026-12-26',

@@ -147,6 +147,28 @@ export const SeoArticle: React.FC<SeoArticleProps> = ({ slug, onNavigateToTool }
           </>
         )}
 
+        {content.hubLink && (
+          <div className="mt-6">
+            <a
+              href={content.hubLink.href}
+              onClick={(e) => {
+                if (
+                  onNavigateToTool &&
+                  content.hubLink!.href.startsWith('/tools/') &&
+                  !content.hubLink!.href.includes('?')
+                ) {
+                  e.preventDefault();
+                  onNavigateToTool(content.hubLink!.href.replace('/tools/', ''));
+                }
+              }}
+              className="inline-flex items-center gap-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 rounded-xl px-4 py-2.5 text-sm font-bold transition no-underline"
+            >
+              <span>{content.hubLink.text}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        )}
+
         {related.length > 0 && (
           <>
             <h3 className="mt-6 mb-2.5 text-base sm:text-lg font-bold text-slate-900">

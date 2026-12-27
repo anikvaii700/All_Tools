@@ -29,7 +29,7 @@ export const ShareButtons: React.FC<ShareButtonsProps> = ({
   const url = toolId ? getToolUrl(toolId) : getPublicBaseUrl();
   const shareText = title
     ? `আমি MoSaFa Tools ব্যবহার করলাম — ${title} একদম ফ্রি! তুমিও ব্যবহার করো: ${url}`
-    : `MoSaFa Tools — ২৭টি ফ্রি বাংলা অনলাইন টুল এক জায়গায়! ব্যবহার করে দেখো: ${url}`;
+    : `MoSaFa Tools — ২৮টি ফ্রি বাংলা অনলাইন টুল এক জায়গায়! ব্যবহার করে দেখো: ${url}`;
 
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
   const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;

@@ -1,0 +1,169 @@
+====================================================================
+HOW TO USE: Upload the 3 .docx files (Monoyon_Form_Ka-2_Green.docx,
+Monoyon_Form_Ka-2_White.docx, Form_Dha_Nirbachoni_Bay.docx) to
+Google AI Studio together with this prompt, then paste everything
+below the line.
+====================================================================
+
+You are working on my existing live website MoSaFa Tools
+(https://tools.mosafabd.com/) — React + Vite + TypeScript + Tailwind,
+Express server.ts, Render. Bengali site, 100% free, no login
+(LOGIN_ENABLED=false in src/config.ts — do not change).
+The Election Office hub already exists at /tools/election-office
+(src/components/election-office/ElectionOffice.tsx).
+
+TASK: Add a "প্রার্থী সহায়ক ফরম (খসড়া)" [Candidate Helper Forms —
+Draft] section INSIDE the Election Office hub, with two fillable
+helper forms based on the 3 attached .docx files:
+  1. মনোনয়ন ফরম-ক-২ সহায়ক — সাধারণ আসনের সদস্য
+     (Nomination Form Ka-2 helper, general seat member)
+     Green and White .docx are the SAME form in two colour themes.
+     Build ONE form component with a theme toggle:
+     "সবুজ থিম" / "সাদা-কালো থিম". Do not duplicate the form.
+  2. নির্বাচনি ব্যয় বিবরণী ফরম-ঢ সহায়ক
+     (Election expenditure statement Form-Dha helper)
+
+PURPOSE (very important): This is ONLY a writing helper. The
+candidate fills it online first, prints the draft, then copies it
+by hand onto the ORIGINAL official form so there is no mistake.
+It is NOT the original form and must never be submittable as one.
+
+============================================================
+1. WATERMARK — NON-NEGOTIABLE, CANNOT BE TURNED OFF
+============================================================
+- Every printed page AND the on-screen preview must carry a light
+  diagonal watermark, repeated across the page:
+      "নকল কপি — দাখিলের জন্য নয়"
+  Light grey/green, clearly readable on paper (including black &
+  white printing) but not hiding the filled text. No setting,
+  button, or print option may remove or hide it.
+- Top banner on every printed page:
+      "সহায়ক খসড়া (নকল কপি) — দেখে দেখে মূল ফরমে হাতে লিখুন"
+- Footer on every printed page:
+      "MoSaFa Tools (tools.mosafabd.com) — সহায়ক খসড়া, মূল ফরম নয়"
+  plus print date and page number (পৃষ্ঠা X / Y).
+- Implement per-page sections with the watermark element inside
+  each page (position absolute, rotated, pointer-events none) and
+  @media print CSS: A4, page-break-after per page, watermark and
+  banner/footer visible in print, -webkit-print-color-adjust:
+  exact. If a PDF download is offered (existing jspdf/html2canvas
+  pattern), the watermark must be baked into the PDF too.
+- Do NOT reproduce the Election Commission logo. Do NOT include
+  any government printing-press imprint line from the .docx files.
+  Signature/thumbprint areas stay BLANK (hand-sign on original).
+
+============================================================
+2. STRIP ALL PRE-FILLED PERSONAL DATA FROM THE .DOCX FILES
+============================================================
+The attached .docx files contain some pre-filled example/personal
+values (union name, ward number, upazila, a proposer's name and
+NID digits, workplace name/address, spouse's occupation, etc.).
+NONE of these may appear in the website. Every field starts
+EMPTY. Use the .docx files only for the form's structure, field
+labels, section order and official wording. Before finishing,
+search your new code and confirm no pre-filled personal value
+from the .docx files exists anywhere.
+
+Also note: the Ka-2 .docx ends after দ্বিতীয় খন্ড (candidate's
+personal information). The Returning Officer sections
+(তৃতীয়/চতুর্থ/পঞ্চম খন্ড) are not in the file — do NOT invent
+them. This helper covers only the candidate/proposer/supporter
+parts, and the page must say so.
+
+In Form-Dha, some printed total formulas in the .docx look
+inconsistent (e.g. a total column adding a column that contains
+a press/institution NAME). Reproduce labels faithfully, but
+auto-calculate only sums of actual money/count columns, and in
+your final report LIST every formula you found inconsistent so I
+can verify against the original form. Do not silently rewrite
+official wording.
+
+============================================================
+3. HOW IT WORKS (UX)
+============================================================
+- Entry: new section in the Election Office hub,
+  "প্রার্থী সহায়ক ফরম (খসড়া)", with 2 cards (Ka-2, Form-Dha),
+  each clearly badged "খসড়া — দাখিলের জন্য নয়".
+  Views open inside the hub via query, e.g.
+  /tools/election-office?form=ka-2 and ?form=form-dha
+  (canonical stays /tools/election-office — no new indexable
+  duplicate URLs, sitemap stays 33).
+- Input style: step-by-step wizard with labelled Bengali input
+  fields (NOT typing directly onto a replica image):
+  Ka-2 steps: (ক) এলাকা তথ্য (ইউনিয়ন, ওয়ার্ড, উপজেলা)
+              (খ) প্রস্তাবকারী  (গ) সমর্থনকারী
+              (ঘ) প্রার্থীর ঘোষণা (আয়কর দাতা হ্যাঁ/না, TIN,
+                  পছন্দের প্রতীক)
+              (ঙ) প্রার্থীর ব্যক্তিগত তথ্য (জন্ম তারিখ থেকে বয়স
+                  অটো-হিসাব, ঠিকানা, যোগাযোগ, লিঙ্গ, বৈবাহিক
+                  অবস্থা, পেশা, কর্মস্থল)
+              (চ) সন্তানাদির তথ্য — dynamic table, add/remove row
+  Form-Dha steps: প্রার্থীর নাম/ঠিকানা, প্রথম ভাগ (আয়ের উৎস
+              ক–চ, dynamic rows), দ্বিতীয় ভাগ (ব্যয়ের খাত
+              ক–ণ), সারসংক্ষেপ.
+- Live A4 preview beside/below the wizard (mobile: preview tab),
+  updating as the user types, watermark visible in preview.
+- Shared data: candidate name, address, union, ward, upazila
+  filled once are reused in both forms.
+- Auto-calculations (Form-Dha): every section total, total
+  probable income, total probable expenditure, and a clear
+  warning if total expenditure exceeds total income.
+  Bengali numerals in preview/print; accept English or Bengali
+  digits in inputs.
+- Gentle validation before print (warn, do not block): NID
+  10/13/17 digits, TIN 12 digits (only if taxpayer), mobile
+  number format, empty important fields listed by name.
+- Buttons: "প্রিন্ট / PDF ডাউনলোড", "সব তথ্য মুছে ফেলুন",
+  theme toggle (Ka-2: সবুজ / সাদা-কালো).
+- PRIVACY: all data stays in the browser (localStorage only,
+  for draft saving). Never send field values to any server,
+  API, or analytics event. Show a short Bengali privacy note:
+  "আপনার তথ্য শুধু আপনার ব্রাউজারেই থাকে, কোথাও পাঠানো হয় না।"
+
+============================================================
+4. SEO / SITE RULES (same as before)
+============================================================
+- No existing URL, slug, title, H1 or canonical changes.
+  Sitemap stays exactly 33 URLs.
+- Update the Election Office hub guide + FAQ (toolGuides /
+  seoToolsContent) with a section about the candidate helper
+  forms: who it is for (সাধারণ আসনের সদস্য প্রার্থী), how to use
+  (অনলাইনে পূরণ → খসড়া প্রিন্ট → দেখে মূল ফরমে হাতে লেখা),
+  and FAQ: "এই প্রিন্ট কি অফিসে জমা দেওয়া যাবে? — না, এটি
+  নকল কপি/সহায়ক খসড়া মাত্র" etc. Natural Bengali, no stuffing.
+- Hub static HTML must contain real <a href> links to
+  /tools/election-office?form=ka-2 and ?form=form-dha.
+- CHANGED_LASTMOD: election-office (and home only if its
+  content actually changes) = 2026-12-27. Nothing else.
+- Lazy-load the new components; do not bloat the homepage bundle.
+  No new heavy dependencies. Reuse existing print/PDF patterns
+  from all-form-fillup / VoterTransferForm where possible.
+- Disclaimer visible on hub section, form pages and print:
+  "এটি মূল ফরম নয় — প্রার্থীদের লেখার সহায়ক খসড়া। মূল ফরম
+  নির্বাচন অফিস থেকে সংগ্রহ করে হাতে পূরণ করে জমা দিতে হবে।"
+
+============================================================
+5. VERIFY BEFORE "DONE"
+============================================================
+1. npm run lint (tsc --noEmit) passes; npm run build passes;
+   sitemap still 33 URLs.
+2. Print preview test (both forms, both Ka-2 themes): EVERY
+   page shows watermark + top banner + footer; A4 layout clean;
+   no field text cut off; page breaks correct.
+3. Default state is fully blank — no personal/example data from
+   the .docx anywhere (grep your code to prove it).
+4. Form-Dha totals calculate correctly; expense>income warning
+   works; children table add/remove works; age auto-calculates.
+5. Network check: typing/printing sends NO field data anywhere.
+6. Mobile view: wizard + preview usable; back button returns
+   to the hub; ?form= deep links open the right form.
+7. Existing pages unchanged (URL/title/canonical diff check);
+   LOGIN_ENABLED still false; everything free, no paywall.
+
+============================================================
+6. FINAL REPORT
+============================================================
+Changed/created files, verification results (actual, not
+assumed), the list of inconsistent Form-Dha formulas you found,
+and anything unverified marked "যাচাই দরকার". Do not deploy or
+push to main — I will review first.

@@ -88,3 +88,13 @@ createRoot(document.getElementById('root')!).render(
     </AuthProvider>
   </RootErrorBoundary>
 );
+
+// Clear boot shield as soon as React commits the initial frame
+requestAnimationFrame(() => {
+  document.documentElement.classList.remove('js-booting');
+  try {
+    sessionStorage.removeItem('mosafa_root_chunk_reload');
+  } catch {
+    // ignore storage errors
+  }
+});

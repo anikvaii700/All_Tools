@@ -1,4 +1,12 @@
-import { ToolSeoInfo, generateSchemaJsonLd, TOOLS_SEO_REGISTRY, SITE_BASE_URL } from '../data/seoToolsData.ts';
+import {
+  ToolSeoInfo,
+  generateSchemaJsonLd,
+  TOOLS_SEO_REGISTRY,
+  SITE_BASE_URL,
+  ELECTION_OFFICE_FORM_LINKS,
+  ELECTION_OFFICE_OFFICIAL_LINKS,
+  ELECTION_OFFICE_RELATED_LINKS,
+} from '../data/seoToolsData.ts';
 import { TOOLS_RICH_CONTENT, ToolArticleContent } from '../data/seoToolsContent.ts';
 import { LEGAL_PAGES_DATA, VERIFIED_PLATFORM_INFO, LegalTab } from '../data/legalPagesContent.ts';
 
@@ -97,7 +105,7 @@ export function injectSeoTagsIntoHtml(rawHtml: string, tool: ToolSeoInfo): strin
 
 /**
  * Builds crawlable semantic HTML for the homepage: intro plus static links
- * to every tool route in the sitemap (all 27 tools), so search engines can
+ * to every tool route in the sitemap (all 28 tools), so search engines can
  * discover every tool from the homepage without executing JavaScript.
  * (id-card-joiner is intentionally excluded — it is not in the sitemap and
  * is folded into Ultra Digital Studio.)
@@ -408,6 +416,111 @@ function renderCrawlableToolPage(tool: ToolSeoInfo, rich: ToolArticleContent): s
     )
     .join('');
 
+  const isElectionHub = tool.slug === 'election-office';
+
+  const breadcrumbHtml = isElectionHub
+    ? `
+        <!-- Breadcrumb Navigation -->
+        <nav aria-label="Breadcrumb" style="max-width: 1024px; margin: 16px auto 0; padding: 0 20px; font-size: 13px; color: #64748b;">
+          <a href="/" style="color: #64748b; text-decoration: none;">হোম</a>
+          <span style="margin: 0 6px;">/</span>
+          <span style="color: #0f172a; font-weight: 600;">Election Office</span>
+        </nav>`
+    : `
+        <!-- Breadcrumb Navigation -->
+        <nav aria-label="Breadcrumb" style="max-width: 1024px; margin: 16px auto 0; padding: 0 20px; font-size: 13px; color: #64748b;">
+          <a href="/" style="color: #64748b; text-decoration: none;">হোম</a>
+          <span style="margin: 0 6px;">/</span>
+          <a href="/" style="color: #64748b; text-decoration: none;">টুলস</a>
+          <span style="margin: 0 6px;">/</span>
+          <span style="color: #0f172a; font-weight: 600;">${escapeHtml(tool.title.split('–')[0].trim())}</span>
+        </nav>`;
+
+  const electionHubSectionsHtml = isElectionHub
+    ? `
+          <!-- Election Office Hub Disclaimer -->
+          <aside style="background-color: #fffbeb; border: 1px solid #f59e0b; border-radius: 16px; padding: 18px 20px; margin-bottom: 28px; color: #78350f; font-size: 14px; line-height: 1.7;">
+            <strong>সতর্কতা:</strong> এটি বাংলাদেশ নির্বাচন কমিশনের অফিসিয়াল ওয়েবসাইট নয় এবং আমরা কোনো সরকারি সংস্থা নই। এটি একটি ফ্রি সহায়ক টুল। আসল আবেদন ও ফি পরিশোধের জন্য সবসময় অফিসিয়াল পোর্টাল (<a href="https://services.nidw.gov.bd/" target="_blank" rel="noopener noreferrer" style="color: #92400e; font-weight: 700; text-decoration: underline;">services.nidw.gov.bd</a>) অথবা সংশ্লিষ্ট উপজেলা/থানা নির্বাচন অফিসে যোগাযোগ করুন। সর্বশেষ নিয়ম ও ফি অফিসিয়াল ওয়েবসাইটে যাচাই করুন।
+          </aside>
+
+          <!-- Candidate Helper Forms (Draft) -->
+          <section style="background-color: #ecfdf5; border-radius: 18px; border: 1px solid #6ee7b7; padding: 24px; margin-bottom: 28px;">
+            <h2 style="font-size: 19px; font-weight: 800; color: #0f172a; margin: 0 0 8px 0;">
+              প্রার্থী সহায়ক ফরম (খসড়া)
+            </h2>
+            <p style="font-size: 13.5px; color: #78350f; margin: 0 0 14px 0; line-height: 1.65;">
+              এটি মূল ফরম নয় — প্রার্থীদের লেখার সহায়ক খসড়া। মূল ফরম নির্বাচন অফিস থেকে সংগ্রহ করে হাতে পূরণ করে জমা দিতে হবে।
+            </p>
+            <ul style="list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px;">
+              <li style="border: 1px solid #a7f3d0; border-radius: 12px; padding: 14px 16px; background-color: #ffffff;">
+                <a href="/tools/election-office?form=ka-2" style="color: #047857; font-size: 15px; font-weight: 700; text-decoration: none; display: block; margin-bottom: 4px;">মনোনয়ন ফরম-ক-২ সহায়ক — সাধারণ আসনের সদস্য</a>
+                <span style="display: block; font-size: 12.5px; color: #475569; line-height: 1.55;">খসড়া — দাখিলের জন্য নয়। প্রস্তাবকারী, সমর্থনকারী, প্রার্থীর ঘোষণা ও ব্যক্তিগত তথ্যাদি (সবুজ ও সাদা-কালো থিম)।</span>
+              </li>
+              <li style="border: 1px solid #c7d2fe; border-radius: 12px; padding: 14px 16px; background-color: #ffffff;">
+                <a href="/tools/election-office?form=form-dha" style="color: #4338ca; font-size: 15px; font-weight: 700; text-decoration: none; display: block; margin-bottom: 4px;">নির্বাচনি ব্যয় বিবরণী ফরম-ঢ সহায়ক</a>
+                <span style="display: block; font-size: 12.5px; color: #475569; line-height: 1.55;">খসড়া — দাখিলের জন্য নয়। সম্ভাব্য আয়ের উৎস (ক–চ) ও ব্যয়ের খাতসমূহের (ক–ণ) স্বয়ংক্রিয় হিসাবসহ খসড়া।</span>
+              </li>
+            </ul>
+          </section>
+
+          <!-- Voter & NID Forms Directory -->
+          <section style="background-color: #ffffff; border-radius: 18px; border: 1px solid #e2e8f0; padding: 24px; margin-bottom: 28px;">
+            <h2 style="font-size: 19px; font-weight: 800; color: #0f172a; margin: 0 0 14px 0;">
+              ভোটার ও NID ফরমসমূহ (পূরণ ও প্রিন্ট)
+            </h2>
+            <ul style="list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px;">
+              ${ELECTION_OFFICE_FORM_LINKS.map(
+                (item) => `
+              <li style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; background-color: #f8fafc;">
+                <a href="${escapeHtml(item.href)}" style="color: #047857; font-size: 15px; font-weight: 700; text-decoration: none; display: block; margin-bottom: 4px;">${escapeHtml(item.title)}</a>
+                <span style="display: block; font-size: 13px; color: #475569; line-height: 1.55;">${escapeHtml(item.description)}</span>
+              </li>`
+              ).join('')}
+            </ul>
+          </section>
+
+          <!-- Official Election Commission Links -->
+          <section style="background-color: #ffffff; border-radius: 18px; border: 1px solid #e2e8f0; padding: 24px; margin-bottom: 28px;">
+            <h2 style="font-size: 19px; font-weight: 800; color: #0f172a; margin: 0 0 14px 0;">
+              অফিসিয়াল ওয়েবসাইট লিংক
+            </h2>
+            <ul style="list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px;">
+              ${ELECTION_OFFICE_OFFICIAL_LINKS.map(
+                (item) => `
+              <li style="border: 1px solid #bfdbfe; border-radius: 12px; padding: 14px 16px; background-color: #eff6ff;">
+                <a href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer" style="color: #1d4ed8; font-size: 15px; font-weight: 700; text-decoration: none; display: block; margin-bottom: 4px;">${escapeHtml(item.title)} ↗</a>
+                <span style="display: block; font-size: 13px; color: #475569; line-height: 1.55;">${escapeHtml(item.description)}</span>
+              </li>`
+              ).join('')}
+            </ul>
+          </section>
+
+          <!-- Related Helper Tools -->
+          <section style="background-color: #ffffff; border-radius: 18px; border: 1px solid #e2e8f0; padding: 24px; margin-bottom: 28px;">
+            <h2 style="font-size: 19px; font-weight: 800; color: #0f172a; margin: 0 0 14px 0;">
+              সম্পর্কিত সহায়ক টুলস
+            </h2>
+            <ul style="list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px;">
+              ${ELECTION_OFFICE_RELATED_LINKS.map(
+                (item) => `
+              <li style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; background-color: #f8fafc;">
+                <a href="${escapeHtml(item.href)}" style="color: #4338ca; font-size: 15px; font-weight: 700; text-decoration: none; display: block; margin-bottom: 4px;">${escapeHtml(item.title)}</a>
+                <span style="display: block; font-size: 13px; color: #475569; line-height: 1.55;">${escapeHtml(item.description)}</span>
+              </li>`
+              ).join('')}
+            </ul>
+          </section>`
+    : '';
+
+  const hubLinkHtml = rich.hubLink
+    ? `
+          <div style="margin-bottom: 24px;">
+            <a href="${escapeHtml(rich.hubLink.href)}" style="display: inline-flex; align-items: center; gap: 8px; background-color: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; font-size: 14px; font-weight: 700; padding: 10px 18px; border-radius: 12px; text-decoration: none;">
+              ${escapeHtml(rich.hubLink.text)} →
+            </a>
+          </div>`
+    : '';
+
   return `
       <!-- Crawlable Semantic Tool Page (Rendered for Googlebot, users & screen readers; hydrated by React) -->
       <div style="min-height: 100vh; background-color: #f8fafc; font-family: 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a;">
@@ -429,14 +542,7 @@ function renderCrawlableToolPage(tool: ToolSeoInfo, rich: ToolArticleContent): s
           </div>
         </header>
 
-        <!-- Breadcrumb Navigation -->
-        <nav aria-label="Breadcrumb" style="max-width: 1024px; margin: 16px auto 0; padding: 0 20px; font-size: 13px; color: #64748b;">
-          <a href="/" style="color: #64748b; text-decoration: none;">হোম</a>
-          <span style="margin: 0 6px;">/</span>
-          <a href="/" style="color: #64748b; text-decoration: none;">টুলস</a>
-          <span style="margin: 0 6px;">/</span>
-          <span style="color: #0f172a; font-weight: 600;">${escapeHtml(tool.title.split('–')[0].trim())}</span>
-        </nav>
+        ${breadcrumbHtml}
 
         <!-- Main Content Area -->
         <main style="max-width: 1024px; margin: 20px auto 40px; padding: 0 20px;">
@@ -467,6 +573,8 @@ function renderCrawlableToolPage(tool: ToolSeoInfo, rich: ToolArticleContent): s
               </a>
             </div>
           </article>
+
+          ${electionHubSectionsHtml}
 
           <!-- Grid: Features & Instructions -->
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 24px; margin-bottom: 28px;">
@@ -508,6 +616,8 @@ function renderCrawlableToolPage(tool: ToolSeoInfo, rich: ToolArticleContent): s
             </h2>
             ${faqsHtml}
           </section>
+
+          ${hubLinkHtml}
 
           <!-- Related Tools Cross Linking -->
           <section style="background-color: #ffffff; border-radius: 18px; border: 1px solid #e2e8f0; padding: 22px 24px;">

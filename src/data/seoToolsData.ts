@@ -42,7 +42,158 @@ export const HOMEPAGE_SEO: ToolSeoInfo = {
   ],
 };
 
+export interface ElectionHubLinkItem {
+  title: string;
+  description: string;
+  badge: string;
+  href: string;
+  iconKey: string;
+  keywords: string[];
+  external?: boolean;
+}
+
+export const ELECTION_OFFICE_FORM_LINKS: ElectionHubLinkItem[] = [
+  {
+    title: 'ভোটার এলাকা স্থানান্তর ফরম-১৩',
+    description: 'এক এলাকা থেকে অন্য এলাকায় ভোটার ঠিকানা ও এলাকা স্থানান্তরের ২-পৃষ্ঠার ফরম-১৩ পূরণ ও A4 প্রিন্ট।',
+    badge: 'ফরম-১৩',
+    href: '/tools/voter-transfer-form',
+    iconKey: 'transfer',
+    keywords: ['ভোটার স্থানান্তর', 'ফরম ১৩', 'ফরম-১৩', 'voter transfer form', 'form 13', 'ঠিকানা পরিবর্তন'],
+  },
+  {
+    title: 'এনআইডি সংশোধন ফরম-২',
+    description: 'নাম, পিতা-মাতার নাম, জন্মতারিখ বা ঠিকানা সংশোধনের নির্ধারিত ফরম-২ পূরণ, প্রিভিউ ও PDF।',
+    badge: 'ফরম-২',
+    href: '/tools/all-form-fillup?template=voter-form-2',
+    iconKey: 'edit',
+    keywords: ['এনআইডি সংশোধন', 'ফরম ২', 'ফরম-২', 'nid correction', 'form 2', 'নাম সংশোধন', 'জন্মতারিখ'],
+  },
+  {
+    title: 'ভোটার স্থানান্তর ফরম-১৩ (All Form)',
+    description: 'All Form Fillup এডিটরের মাধ্যমে ভোটার এলাকা স্থানান্তর ফরম-১৩ তৈরি ও প্রিন্ট করুন।',
+    badge: 'ফরম-১৩',
+    href: '/tools/all-form-fillup?template=voter-form-13',
+    iconKey: 'transfer',
+    keywords: ['all form', 'voter form 13', 'ফরম ১৩', 'ভোটার স্থানান্তর'],
+  },
+  {
+    title: 'বায়োমেট্রিক আপডেট ফরম-১',
+    description: 'আঙুলের ছাপ, আইরিশ বা মুদ্রণজনিত তথ্য হালনাগাদের জন্য নির্ধারিত ফরম-১ প্রস্তুত করুন।',
+    badge: 'ফরম-১',
+    href: '/tools/all-form-fillup?template=voter-form-1',
+    iconKey: 'fingerprint',
+    keywords: ['বায়োমেট্রিক', 'ফরম ১', 'ফরম-১', 'biometric', 'form 1', 'আঙুলের ছাপ', 'আইরিশ'],
+  },
+  {
+    title: 'বাড়ির মালিকের প্রত্যয়নপত্র (নতুন ভোটার)',
+    description: 'নতুন ভোটার নিবন্ধনে বর্তমান ঠিকানার প্রমাণ হিসেবে বাড়িওয়ালার এডিটেবল প্রত্যয়নপত্র।',
+    badge: 'প্রত্যয়নপত্র',
+    href: '/tools/all-form-fillup?template=landlord-voter-certificate',
+    iconKey: 'home',
+    keywords: ['বাড়ির মালিক', 'প্রত্যয়নপত্র', 'নতুন ভোটার', 'landlord', 'new voter', 'ভাড়াটিয়া'],
+  },
+  {
+    title: 'ছবি ও স্বাক্ষর পরিবর্তনের প্রত্যয়নপত্র',
+    description: 'এনআইডির ছবি ও স্বাক্ষর সংশোধনের জন্য ইউপি/পৌরসভা প্রত্যয়নপত্র তৈরি ও প্রিন্ট করুন।',
+    badge: 'ছবি ও স্বাক্ষর',
+    href: '/tools/all-form-fillup?template=photo-sign-certificate',
+    iconKey: 'pen',
+    keywords: ['ছবি পরিবর্তন', 'স্বাক্ষর পরিবর্তন', 'প্রত্যয়নপত্র', 'photo sign certificate', 'ইউপি'],
+  },
+  {
+    title: 'NID সার্ভার কপি সরবরাহের আবেদন',
+    description: 'উপজেলা নির্বাচন অফিসারের নিকট এনআইডি সার্ভার কপি প্রাপ্তির অফিসিয়াল আবেদনপত্র।',
+    badge: 'সার্ভার কপি',
+    href: '/tools/all-form-fillup?template=nid-server-copy-application',
+    iconKey: 'server',
+    keywords: ['সার্ভার কপি', 'server copy', 'আবেদনপত্র', 'nid server copy', 'উপজেলা নির্বাচন অফিস'],
+  },
+];
+
+export const ELECTION_OFFICE_OFFICIAL_LINKS: ElectionHubLinkItem[] = [
+  {
+    title: 'NID সেবা (বাংলাদেশ নির্বাচন কমিশন)',
+    description: 'জাতীয় পরিচয়পত্র নিবন্ধন, সংশোধন, রি-ইস্যু ও অনলাইন আবেদনের অফিসিয়াল ওয়েবসাইট।',
+    badge: 'অফিসিয়াল পোর্টাল',
+    href: 'https://services.nidw.gov.bd/',
+    iconKey: 'nid',
+    keywords: ['services.nidw.gov.bd', 'nid সেবা', 'অফিসিয়াল', 'nid wing', 'স্মার্ট কার্ড'],
+    external: true,
+  },
+  {
+    title: 'বাংলাদেশ নির্বাচন কমিশন',
+    description: 'নির্বাচন কমিশনের অফিসিয়াল নোটিশ, পরিপত্র, আইন ও প্রাতিষ্ঠানিক তথ্যের মূল ওয়েবসাইট।',
+    badge: 'অফিসিয়াল ওয়েবসাইট',
+    href: 'https://www.ecs.gov.bd/',
+    iconKey: 'ecs',
+    keywords: ['ecs.gov.bd', 'নির্বাচন কমিশন', 'election commission', 'পরিপত্র', 'নোটিশ'],
+    external: true,
+  },
+];
+
+export const ELECTION_OFFICE_RELATED_LINKS: ElectionHubLinkItem[] = [
+  {
+    title: 'BD Online Portal',
+    description: 'পাসপোর্ট, ভূমি, জন্ম নিবন্ধন ও অন্যান্য সরকারি সেবার অফিসিয়াল লিংক ডিরেক্টরি।',
+    badge: 'সরকারি ডিরেক্টরি',
+    href: '/tools/bd-online-portal',
+    iconKey: 'portal',
+    keywords: ['bd online portal', 'সরকারি সেবা', 'পাসপোর্ট', 'জন্ম নিবন্ধন', 'ডিরেক্টরি'],
+  },
+  {
+    title: 'All Form Fillup',
+    description: 'বাসা ভাড়ার রসিদ, চুক্তিপত্র, সনদ ও সকল বাংলা অনলাইন ফরম এক জায়গায়।',
+    badge: 'সকল ফরম',
+    href: '/tools/all-form-fillup',
+    iconKey: 'edit',
+    keywords: ['all form fillup', 'ফরম ফিলআপ', 'রসিদ', 'চুক্তিপত্র'],
+  },
+  {
+    title: 'Job Photo & Signature Resizer',
+    description: 'অনলাইন আবেদনের জন্য ছবি ৩০০×৩০০ ও স্বাক্ষর ৩০০×৮০ পিক্সেলে রিসাইজ করুন।',
+    badge: 'ছবি সাইজার',
+    href: '/tools/job-photo-signature-resizer',
+    iconKey: 'resizer',
+    keywords: ['job photo resizer', 'ছবি সাইজ', 'স্বাক্ষর সাইজ', '৩০০x৩০০', 'teletalk'],
+  },
+  {
+    title: 'ID Card Joiner (Ultra Digital Studio)',
+    description: 'আইডি কার্ডের উভয় পাশ এক পেজে সাজানো, স্ক্যান ও প্রিন্ট করার ডিজিটাল স্টুডিও।',
+    badge: 'ডিজিটাল স্টুডিও',
+    href: '/tools/ultra-digital-studio',
+    iconKey: 'studio',
+    keywords: ['id card joiner', 'ultra digital studio', 'nid print', 'এক পেজে আইডি কার্ড'],
+  },
+];
+
 export const TOOLS_SEO_REGISTRY: Record<string, ToolSeoInfo> = {
+  'election-office': {
+    id: 'election-office',
+    slug: 'election-office',
+    title: 'Election Office – নির্বাচন অফিস, NID সংশোধন ও ভোটার ফরম',
+    h1: 'Election Office – নির্বাচন অফিস ও NID সেবা',
+    description:
+      'NID সংশোধন সহকারী, ভোটার স্থানান্তর ফরম-১৩, ফরম-২, বায়োমেট্রিক ফরম-১ ও নতুন ভোটার প্রত্যয়নপত্র—নির্বাচন অফিসের সব সহায়ক সেবা এক জায়গায়, সম্পূর্ণ ফ্রি।',
+    path: '/tools/election-office',
+    canonicalUrl: 'https://tools.mosafabd.com/tools/election-office',
+    ogImage: DEFAULT_OG_IMAGE,
+    category: 'Government & Legal',
+    applicationCategory: 'GovernmentServiceApplication',
+    keywords: [
+      'election office',
+      'নির্বাচন অফিস',
+      'nid correction',
+      'এনআইডি সংশোধন',
+      'voter transfer form',
+      'ভোটার স্থানান্তর',
+      'ফরম ১৩',
+      'ফরম ২',
+      'নতুন ভোটার',
+      'নির্বাচন কমিশন',
+      'smart card',
+    ],
+  },
   'bd-online-portal': {
     id: 'bd-online-portal',
     slug: 'bd-online-portal',
@@ -462,7 +613,7 @@ export const TOOLS_SEO_REGISTRY: Record<string, ToolSeoInfo> = {
     title: 'আমাদের সম্পর্কে (About Us) – MoSaFa Tools',
     h1: 'আমাদের সম্পর্কে – MoSaFa Tools ডিজিটাল প্ল্যাটফর্ম',
     description:
-      'MoSaFa Tools-এর পরিচিতি, উদ্দেশ্য ও ২৭টি বাংলা অনলাইন সেবাসমূহ জানুন। সরকারি ফরম সহায়তা, সিভি মেকার, PDF ও শিক্ষা টুলস এক ঠিকানায়।',
+      'MoSaFa Tools-এর পরিচিতি, উদ্দেশ্য ও ২৮টি বাংলা অনলাইন সেবাসমূহ জানুন। সরকারি ফরম সহায়তা, সিভি মেকার, PDF ও শিক্ষা টুলস এক ঠিকানায়।',
     path: '/about',
     canonicalUrl: 'https://tools.mosafabd.com/about',
     ogImage: DEFAULT_OG_IMAGE,
@@ -584,6 +735,34 @@ export function generateSchemaJsonLd(info: ToolSeoInfo): Record<string, any> {
         },
         about: {
           '@id': `${SITE_BASE_URL}/#organization`,
+        },
+      });
+    } else if (info.slug === 'election-office') {
+      const allHubItems = [
+        ...ELECTION_OFFICE_FORM_LINKS,
+        ...ELECTION_OFFICE_RELATED_LINKS,
+      ];
+      baseSchema['@graph'].push({
+        '@type': 'CollectionPage',
+        '@id': `${info.canonicalUrl}#collectionpage`,
+        name: info.title,
+        url: info.canonicalUrl,
+        description: info.description,
+        inLanguage: 'bn',
+        isPartOf: {
+          '@id': `${SITE_BASE_URL}/#website`,
+        },
+        mainEntity: {
+          '@type': 'ItemList',
+          '@id': `${info.canonicalUrl}#itemlist`,
+          name: 'নির্বাচন অফিস ও NID সহায়ক ফরম ও টুলসমূহ',
+          numberOfItems: allHubItems.length,
+          itemListElement: allHubItems.map((item, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: item.title,
+            url: `${SITE_BASE_URL}${item.href}`,
+          })),
         },
       });
     } else {
