@@ -125,7 +125,7 @@ export const BeforeAfterCanvas: React.FC<BeforeAfterCanvasProps> = ({
           </h2>
           <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md mx-auto">
             যেকোনো পোর্ট্রেট, সেলফি বা স্টুডিও ছবি দিন — সম্পূর্ণ বিনামূল্যে আপনার ব্রাউজারেই
-            ব্যাকগ্রাউন্ড পরিবর্তন, ২১৬+ স্টাইল, পাসপোর্ট মাপ ও প্রিন্ট শিট তৈরি হবে।
+            ব্যাকগ্রাউন্ড পরিবর্তন, ২১৩টি স্টাইল, পাসপোর্ট মাপ ও প্রিন্ট শিট তৈরি হবে।
           </p>
 
           <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">

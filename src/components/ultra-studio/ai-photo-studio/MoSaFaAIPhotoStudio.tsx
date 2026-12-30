@@ -816,7 +816,7 @@ export const MoSaFaAIPhotoStudio: React.FC<MoSaFaAIPhotoStudioProps> = ({
     }
   };
 
-  // Filtered Styles List (216+ styles)
+  // Filtered Styles List (213 styles)
   const filteredStyles = useMemo(() => {
     const q = styleSearch.trim().toLowerCase();
     return STUDIO_STYLE_CATALOG.filter((style) => {
@@ -1001,7 +1001,7 @@ export const MoSaFaAIPhotoStudio: React.FC<MoSaFaAIPhotoStudioProps> = ({
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 hidden sm:block truncate">
-                {STUDIO_STYLE_CATALOG.length}+ স্টাইল · ১৫ ক্যাটাগরি ব্যাকগ্রাউন্ড · পাসপোর্ট ও 4R/5R/A4 প্রিন্ট শিট
+                {STUDIO_STYLE_CATALOG.length}টি স্টাইল · ১৫ ক্যাটাগরি ব্যাকগ্রাউন্ড · পাসপোর্ট ও 4R/5R/A4 প্রিন্ট শিট
               </p>
             </div>
           </div>
@@ -1187,14 +1187,14 @@ export const MoSaFaAIPhotoStudio: React.FC<MoSaFaAIPhotoStudioProps> = ({
           {/* Active Tab Content (Scrollable) */}
           <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-4">
             {/* ============================================================== */}
-            {/* TAB 1: 216+ STYLE CATALOG                                      */}
+            {/* TAB 1: STYLE CATALOG                                      */}
             {/* ============================================================== */}
             {activeTab === 'styles' && (
               <div className="space-y-3.5">
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-sm font-extrabold text-slate-900">
-                      ফটো স্টাইল লাইব্রেরি ({STUDIO_STYLE_CATALOG.length}+ প্রিসেট)
+                      ফটো স্টাইল লাইব্রেরি ({STUDIO_STYLE_CATALOG.length}টি প্রিসেট)
                     </h2>
                     <p className="text-[11px] text-slate-500">
                       রঙ, আলো, স্কিন টোন ও ব্যাকড্রপ প্রিসেট — ১ ক্লিকে ব্রাউজারে রেন্ডার
@@ -1873,7 +1873,7 @@ export const MoSaFaAIPhotoStudio: React.FC<MoSaFaAIPhotoStudioProps> = ({
                   <p className="text-[11px] leading-relaxed text-amber-900/90">
                     সম্পূর্ণ নতুন কাপড়ের ভাঁজ বা ৩ডি বডি জেনারেট করতে ব্যয়বহুল পেইড ক্লাউড GPU API
                     প্রয়োজন হয়। এই স্টুডিওটি <strong>০ টাকা খরচে</strong> পরিচালনার জন্য পেইড ক্লাউড
-                    জেনারেশন বন্ধ রাখা হয়েছে এবং তার বদলে ফ্রি লোকাল ফরমাল পোশাক ওভারলে, ২১৬+ কালার
+                    জেনারেশন বন্ধ রাখা হয়েছে এবং তার বদলে ফ্রি লোকাল ফরমাল পোশাক ওভারলে, ২১৩টি কালার
                     স্টাইল ও MediaPipe নিউরাল ব্যাকগ্রাউন্ড রিমুভ যুক্ত করা হয়েছে।
                   </p>
                 </div>

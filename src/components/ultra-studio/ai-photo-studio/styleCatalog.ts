@@ -76,7 +76,7 @@ function buildCategoryStyles(
 }
 
 /**
- * 216 genuinely distinct, parameterized studio styles across all 16 categories.
+ * 213 genuinely distinct, parameterized studio styles across all 16 categories.
  * Every single style specifies unique multi-stage canvas color grading, exposure,
  * lighting, clarity, skin smoothing, split-toning, vignette, grain, border, and
  * curated backdrop/attire pairings — 100% browser-rendered at $0 runtime cost.
