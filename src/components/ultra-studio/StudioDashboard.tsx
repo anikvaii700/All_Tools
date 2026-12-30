@@ -58,9 +58,9 @@ export const StudioDashboard: React.FC<StudioDashboardProps> = ({
     {
       id: 'ai-photo-studio',
       title: 'MoSaFa AI Photo Studio – All-in-One',
-      englishTitle: '216+ Styles, Free Neural Background Changer, Attire Overlays, Passport & Print Studio',
+      englishTitle: '213 Styles, Free Background Changer, Attire Overlays, Passport & Print Studio',
       subtitle:
-        'একই স্টুডিওতে ২১৬+ ফটো স্টাইল, ১৫ ক্যাটাগরি ফ্রি ব্যাকগ্রাউন্ড রিমুভ ও পরিবর্তন, ফরমাল পোশাক ওভারলে, বাংলাদেশ পাসপোর্ট (৪৫×৫৫ / ৩৫×৪৫ মিমি), ভিসা সাইজ এবং 4R/5R/A4 মাল্টি-কপি প্রিন্ট ও PDF।',
+        'একই স্টুডিওতে ২১৩টি ফটো স্টাইল, ১৫ ক্যাটাগরি ফ্রি ব্যাকগ্রাউন্ড রিমুভ ও পরিবর্তন, ফরমাল পোশাক ওভারলে, বাংলাদেশ পাসপোর্ট (৪৫×৫৫ / ৩৫×৪৫ মিমি), ভিসা সাইজ এবং 4R/5R/A4 মাল্টি-কপি প্রিন্ট ও PDF।',
       badge: '✨ নতুন: অল-ইন-ওয়ান ফ্রি স্টুডিও',
       badgeColor: 'bg-indigo-50 text-indigo-800 border-indigo-300 font-bold',
       icon: <Sparkles className="w-7 h-7 text-indigo-600" />,
@@ -78,7 +78,7 @@ export const StudioDashboard: React.FC<StudioDashboardProps> = ({
           launchOptions: { aiStudioTab: 'backgrounds' as StudioWorkspaceTab, aiPassportPreset: 'original-free' as PassportPresetId },
         },
         {
-          label: '✨ ২১৬+ স্টাইল',
+          label: '✨ ২১৩টি স্টাইল',
           targetSection: 'ai-photo-studio' as StudioSection,
           launchOptions: { aiStudioTab: 'styles' as StudioWorkspaceTab, aiPassportPreset: 'original-free' as PassportPresetId },
         },
