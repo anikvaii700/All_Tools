@@ -73,22 +73,27 @@ async function generateSeoPages() {
   // CHANGED_LASTMOD below only for pages whose content actually changed.
   const CHANGED_LASTMOD: Record<string, string> = {
     // Phase 1 guide/internal-link update, 2026-12-26
-    home: '2026-12-26',
     'election-office': '2026-12-27',
-    'voter-transfer-form': '2026-12-26',
     'all-form-fillup': '2026-12-26',
     'about': '2026-12-26',
     'cv-maker': '2026-12-26',
     'pdf-toolkit': '2026-12-26',
-    'job-photo-signature-resizer': '2026-12-26',
-    'age-calc': '2026-12-26',
     'typing-test': '2026-12-26',
-    'bangla-status': '2026-12-26',
     'bd-online-portal': '2026-12-26',
     'name-reveal': '2026-12-26',
     'golpo-ghor': '2026-12-26',
     'bangla-text-converter': '2026-12-26',
     'application-writer': '2026-12-26',
+    // Tier 2 guides + honest-claim fixes, 2026-12-30
+    'life-receipt': '2026-12-30',
+    'random-picker': '2026-12-30',
+    'ultra-digital-studio': '2026-12-30',
+    'poster-studio': '2026-12-30',
+    'voter-transfer-form': '2026-12-30',
+    'bangla-status': '2026-12-30',
+    'age-calc': '2026-12-30',
+    'job-photo-signature-resizer': '2026-12-30',
+    home: '2026-12-30',
   };
   const PREVIOUS_LASTMOD_2026_11_29 = new Set([
     'studymate-bd', 'all-form-fillup', 'bangla-quiz', 'prepaid-meter',
