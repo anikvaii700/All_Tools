@@ -304,7 +304,7 @@ export const BanglaStatusHub: React.FC<BanglaStatusHubProps> = ({
               </span>
             </div>
             <p className="text-[11px] sm:text-xs text-slate-500 font-medium">
-              ১০টি ক্যাটাগরির ১০০০+ সেরা বাংলা স্ট্যাটাস ও ফটো কার্ড মেকার
+              ১০টি ক্যাটাগরির ১০০০টি বাংলা স্ট্যাটাস ও ফটো কার্ড মেকার
             </p>
           </div>
         </div>
