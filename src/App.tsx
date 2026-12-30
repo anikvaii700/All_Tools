@@ -1060,13 +1060,13 @@ export default function App() {
     {
       id: 'bangla-status',
       title: 'বাংলা স্ট্যাটাস ও ক্যাপশন হাব',
-      badge: '💬 ১০০০+ স্ট্যাটাস',
+      badge: '💬 ১০০০ স্ট্যাটাস',
       badgeColor: 'bg-violet-50 text-violet-700 border-violet-200',
       category: 'creative',
       iconBg: 'from-violet-600 to-purple-600',
       icon: <MessageSquareHeart className="w-6 h-6 text-white" />,
       description:
-        'ভালোবাসা, কষ্ট, ইসলামিক, বন্ধুত্ব, এটিটিউড, মোটিভেশন ও ফানি সহ ১০টি ক্যাটাগরির ১০০০+ সেরা বাংলা ক্যাপশন কালেকশন ও ফটো কার্ড মেকার।',
+        'ভালোবাসা, কষ্ট, ইসলামিক, বন্ধুত্ব, এটিটিউড, মোটিভেশন ও ফানি সহ ১০টি ক্যাটাগরির ১০০০টি বাংলা ক্যাপশন কালেকশন ও ফটো কার্ড মেকার।',
       deviceTarget: 'mobile',
       deviceTag: '📱 মোবাইলে সেরা (১-ক্লিক কপি ও সোশ্যাল শেয়ার)',
       keywords: ['বাংলা স্ট্যাটাস', 'ক্যাপশন', 'bangla status', 'quotes', 'caption', 'ভালোবাসা', 'কষ্ট'],
@@ -1167,7 +1167,7 @@ export default function App() {
       iconBg: 'from-purple-600 to-pink-600',
       icon: <RotateCw className="w-6 h-6 text-white" />,
       description:
-        'খাবার পছন্দ, ভ্রমণ বা যেকোনো দ্বিধাদ্বন্দ্বে কাস্টমাইজড চাকা ঘুরিয়ে শতভাগ নিরপেক্ষ ও র‍্যান্ডম সিদ্ধান্ত নিন।',
+        'খাবার পছন্দ, ভ্রমণ বা যেকোনো দ্বিধাদ্বন্দ্বে কাস্টমাইজড চাকা ঘুরিয়ে র‍্যান্ডম পদ্ধতিতে সিদ্ধান্ত নিন।',
       deviceTarget: 'mobile',
       deviceTag: '📱 মোবাইলে সেরা (টাচ স্ক্রিন চাকা স্পিন)',
       keywords: ['random picker', 'wheel', 'চাকা', 'র‍্যান্ডম', 'সিদ্ধান্ত', 'হুইল', 'স্পিন'],
