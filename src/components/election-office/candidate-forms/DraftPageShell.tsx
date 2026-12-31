@@ -117,13 +117,13 @@ interface DigitBoxesProps {
 /** Renders official individual digit boxes (accepting Bengali or English digits). */
 export const DigitBoxes: React.FC<DigitBoxesProps> = ({ value, count, boxSize = 'md' }) => {
   const digits = onlyDigits(value).slice(0, count);
-  const wClass = boxSize === 'sm' ? 'w-[18px] h-[20px] text-[11px]' : 'w-[21px] h-[23px] text-[12px]';
+  const wClass = boxSize === 'sm' ? 'w-[18px] h-[20px] text-[13px]' : 'w-[21px] h-[23px] text-[15px]';
   return (
     <span className="inline-flex items-center border border-slate-900 bg-white/40 align-middle">
       {Array.from({ length: count }).map((_, i) => (
         <span
           key={i}
-          className={`${wClass} inline-flex items-center justify-center font-bold border-r border-slate-900 last:border-r-0`}
+          className={`${wClass} bn-handwriting inline-flex items-center justify-center border-r border-slate-900 last:border-r-0`}
         >
           {digits[i] ? toBnDigits(digits[i]) : ''}
         </span>
@@ -167,11 +167,11 @@ export const FieldBox: React.FC<{
 }> = ({ value, subLabel, className = '', multiline = false }) => (
   <div className={`inline-flex flex-col align-middle ${className}`}>
     <div
-      className={`border border-slate-900 bg-white/40 px-2 font-semibold flex items-center ${
-        multiline ? 'min-h-[48px] py-1 items-start whitespace-pre-wrap break-words' : 'min-h-[24px] py-0.5'
+      className={`border border-slate-900 bg-white/40 px-2 flex items-center ${
+        multiline ? 'min-h-[48px] py-1 items-start whitespace-pre-wrap break-words' : 'min-h-[25px] py-0.5'
       }`}
     >
-      {value?.trim() || ''}
+      <span className="bn-handwriting text-[15px] leading-[1.3]">{value?.trim() || ''}</span>
     </div>
     {subLabel && <span className="text-[10px] text-center mt-0.5 leading-tight">{subLabel}</span>}
   </div>

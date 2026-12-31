@@ -210,6 +210,9 @@ export function validateKa2Draft(data: Ka2FormData, shared: CandidateSharedData)
 /** Auto-calculated totals for Form-Dha — ONLY sums actual money amounts. */
 export interface FormDhaTotals {
   incomeOwn: number;
+  incomeOwnManual: number;
+  autoOwnIncome: number;
+  usingAutoOwnIncome: boolean;
   incomeRelativeLoan: number;
   incomeRelativeGift: number;
   incomeOtherLoan: number;
@@ -240,14 +243,14 @@ export function computeFormDhaTotals(data: FormDhaData): FormDhaTotals {
   const sumAmounts = (rows: Array<{ amount: string }>) =>
     rows.reduce((acc, row) => acc + parseAmount(row.amount), 0);
 
-  const incomeOwn = sumAmounts(data.incomeOwn);
+  const incomeOwnManual = sumAmounts(data.incomeOwn);
+  const hasManualOwnAmount = data.incomeOwn.some((row) => parseAmount(row.amount) > 0);
   const incomeRelativeLoan = sumAmounts(data.incomeRelativeLoan);
   const incomeRelativeGift = sumAmounts(data.incomeRelativeGift);
   const incomeOtherLoan = sumAmounts(data.incomeOtherLoan);
   const incomeOtherGift = sumAmounts(data.incomeOtherGift);
   const incomeOtherSource = sumAmounts(data.incomeOtherSource);
-  const totalIncome =
-    incomeOwn +
+  const otherIncomeTotal =
     incomeRelativeLoan +
     incomeRelativeGift +
     incomeOtherLoan +
@@ -308,8 +311,18 @@ export function computeFormDhaTotals(data: FormDhaData): FormDhaTotals {
     expSocialMedia +
     expMisc;
 
+  // Auto-fill ক অংশ (নিজ আয়) with remaining total expenditure when user hasn't manually typed amounts in ক
+  const remainingNeeded = Math.max(0, totalExpenditure - otherIncomeTotal);
+  const usingAutoOwnIncome = !hasManualOwnAmount && remainingNeeded > 0;
+  const autoOwnIncome = usingAutoOwnIncome ? remainingNeeded : 0;
+  const incomeOwn = usingAutoOwnIncome ? autoOwnIncome : incomeOwnManual;
+  const totalIncome = incomeOwn + otherIncomeTotal;
+
   return {
     incomeOwn,
+    incomeOwnManual,
+    autoOwnIncome,
+    usingAutoOwnIncome,
     incomeRelativeLoan,
     incomeRelativeGift,
     incomeOtherLoan,
@@ -415,6 +428,14 @@ export async function exportCandidateDraftToPdf(
     import('html2canvas-pro'),
     import('jspdf'),
   ]);
+
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    try {
+      await document.fonts.ready;
+    } catch {
+      // proceed with loaded fallback fonts
+    }
+  }
 
   const pdf = new jsPDF({
     orientation: 'portrait',

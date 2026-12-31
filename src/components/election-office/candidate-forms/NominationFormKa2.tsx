@@ -1147,11 +1147,11 @@ export const NominationFormKa2: React.FC<NominationFormKa2Props> = ({
                 <div className="space-y-6 pt-4">
                   <div className="text-center space-y-2">
                     <div className="text-[15px] font-extrabold">
-                      <span className="inline-block min-w-[120px] border-b border-dotted border-slate-900 px-2">
+                      <span className="bn-handwriting text-[18px] inline-block min-w-[120px] border-b border-dotted border-slate-900 px-2">
                         {shared.unionName}
                       </span>{' '}
                       ইউনিয়ন পরিষদ{' '}
-                      <span className="inline-block min-w-[44px] border-b border-dotted border-slate-900 px-1">
+                      <span className="bn-handwriting text-[18px] inline-block min-w-[44px] border-b border-dotted border-slate-900 px-1">
                         {wardPadded ? toBnDigits(wardPadded) : ''}
                       </span>{' '}
                       নম্বর সাধারণ আসনের সদস্য নির্বাচনের জন্য মনোনয়ন ফরম-ক-২ পূরণের
@@ -1448,7 +1448,7 @@ export const NominationFormKa2: React.FC<NominationFormKa2Props> = ({
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <span>(৩) (ক) আমি আয়কর দাতা নহি</span>
-                        <span className="inline-flex w-5 h-5 border border-slate-900 bg-white/50 items-center justify-center font-bold">
+                        <span className="bn-handwriting text-[16px] inline-flex w-5 h-5 border border-slate-900 bg-white/50 items-center justify-center">
                           {data.isTaxpayer === 'no' ? '✓' : ''}
                         </span>
                         <span>।</span>
@@ -1456,7 +1456,7 @@ export const NominationFormKa2: React.FC<NominationFormKa2Props> = ({
                       <div className="pl-6">অথবা</div>
                       <div className="pl-4 flex items-center gap-2">
                         <span>(খ) আমি আয়কর দাতা</span>
-                        <span className="inline-flex w-5 h-5 border border-slate-900 bg-white/50 items-center justify-center font-bold">
+                        <span className="bn-handwriting text-[16px] inline-flex w-5 h-5 border border-slate-900 bg-white/50 items-center justify-center">
                           {data.isTaxpayer === 'yes' ? '✓' : ''}
                         </span>
                         <span>।</span>
@@ -1546,10 +1546,10 @@ export const NominationFormKa2: React.FC<NominationFormKa2Props> = ({
                         </thead>
                         <tbody>
                           <tr>
-                            <td className="border border-slate-900 p-2 align-top h-[62px] whitespace-pre-wrap">
+                            <td className="border border-slate-900 p-2 align-top h-[62px] whitespace-pre-wrap bn-handwriting text-[14.5px]">
                               {data.permanentAddress}
                             </td>
-                            <td className="border border-slate-900 p-2 align-top h-[62px] whitespace-pre-wrap">
+                            <td className="border border-slate-900 p-2 align-top h-[62px] whitespace-pre-wrap bn-handwriting text-[14.5px]">
                               {data.presentAddress}
                             </td>
                           </tr>
@@ -1563,19 +1563,19 @@ export const NominationFormKa2: React.FC<NominationFormKa2Props> = ({
                         <tbody>
                           <tr>
                             <td className="border border-slate-900 px-2 py-1 w-[40%]">টেলিফোন নম্বর</td>
-                            <td className="border border-slate-900 px-2 py-1 font-semibold">{toBnDigits(data.telephone)}</td>
+                            <td className="border border-slate-900 px-2 py-1 bn-handwriting text-[14.5px]">{toBnDigits(data.telephone)}</td>
                           </tr>
                           <tr>
                             <td className="border border-slate-900 px-2 py-1">মোবাইল নম্বর</td>
-                            <td className="border border-slate-900 px-2 py-1 font-semibold">{toBnDigits(data.mobile)}</td>
+                            <td className="border border-slate-900 px-2 py-1 bn-handwriting text-[14.5px]">{toBnDigits(data.mobile)}</td>
                           </tr>
                           <tr>
                             <td className="border border-slate-900 px-2 py-1">ই-মেইল ঠিকানা (যদি থাকে)</td>
-                            <td className="border border-slate-900 px-2 py-1 font-semibold">{data.email}</td>
+                            <td className="border border-slate-900 px-2 py-1 bn-handwriting text-[14.5px]">{data.email}</td>
                           </tr>
                           <tr>
                             <td className="border border-slate-900 px-2 py-1">ফ্যাক্স নম্বর (যদি থাকে)</td>
-                            <td className="border border-slate-900 px-2 py-1 font-semibold">{toBnDigits(data.fax)}</td>
+                            <td className="border border-slate-900 px-2 py-1 bn-handwriting text-[14.5px]">{toBnDigits(data.fax)}</td>
                           </tr>
                         </tbody>
                       </table>
@@ -1590,7 +1590,7 @@ export const NominationFormKa2: React.FC<NominationFormKa2Props> = ({
                       ].map((g) => (
                         <span key={g.key} className="inline-flex items-center gap-1">
                           <span>{g.label}</span>
-                          <span className="inline-flex w-5 h-5 border border-slate-900 bg-white/50 items-center justify-center font-bold">
+                          <span className="bn-handwriting text-[16px] inline-flex w-5 h-5 border border-slate-900 bg-white/50 items-center justify-center">
                             {data.gender === g.key ? '✓' : ''}
                           </span>
                         </span>
@@ -1608,7 +1608,7 @@ export const NominationFormKa2: React.FC<NominationFormKa2Props> = ({
                       ].map((m) => (
                         <span key={m.key} className="inline-flex items-center gap-1">
                           <span>{m.label}</span>
-                          <span className="inline-flex w-5 h-5 border border-slate-900 bg-white/50 items-center justify-center font-bold">
+                          <span className="bn-handwriting text-[16px] inline-flex w-5 h-5 border border-slate-900 bg-white/50 items-center justify-center">
                             {data.maritalStatus === m.key ? '✓' : ''}
                           </span>
                         </span>
@@ -1648,7 +1648,7 @@ export const NominationFormKa2: React.FC<NominationFormKa2Props> = ({
                     <div className="text-center text-[11px]">
                       (সন্তানাদির সংখ্যা ও তাহাদের তথ্যাদি নিম্নোক্ত ছকে পূরণ করিতে হইবে)
                     </div>
-                    <table className="w-full border-collapse border border-slate-900 bg-white/35 text-[10.8px]">
+                    <table className="w-full border-collapse border border-slate-900 bg-white/35 text-[10.8px] bn-handwriting-table">
                       <thead>
                         <tr>
                           <th className="border border-slate-900 p-1.5 w-[8%]">ক্রমিক নম্বর</th>

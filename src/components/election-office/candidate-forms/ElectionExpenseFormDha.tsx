@@ -25,6 +25,7 @@ import {
   exportCandidateDraftToPdf,
   formatBnMoney,
   onlyDigits,
+  parseAmount,
   printCandidateDraftPages,
   toBnDigits,
   validateFormDhaDraft,
@@ -71,7 +72,10 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
   const [showValidationPanel, setShowValidationPanel] = useState(false);
   const [pendingAction, setPendingAction] = useState<'print' | 'pdf' | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [showMissingSourceModal, setShowMissingSourceModal] = useState(false);
+  const [highlightMissingSource, setHighlightMissingSource] = useState(false);
   const previewContainerRef = useRef<HTMLDivElement | null>(null);
+  const missingSourceInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     clearCandidateDraftStorage();
@@ -83,12 +87,41 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
     [data, shared, totals]
   );
 
+  // Required check: if ক অংশ has an amount (auto-filled or manual), আয়ের উৎস/খাত must be typed before Print/PDF
+  const firstMissingSourceIndex = useMemo(() => {
+    if (totals.usingAutoOwnIncome) {
+      return data.incomeOwn[0]?.source?.trim() ? -1 : 0;
+    }
+    return data.incomeOwn.findIndex((r) => parseAmount(r.amount) > 0 && !r.source.trim());
+  }, [data.incomeOwn, totals.usingAutoOwnIncome]);
+  const missingIncomeOwnSource = firstMissingSourceIndex !== -1;
+
+  useEffect(() => {
+    if (!missingIncomeOwnSource && highlightMissingSource) {
+      setHighlightMissingSource(false);
+    }
+  }, [missingIncomeOwnSource, highlightMissingSource]);
+
   const updateShared = <K extends keyof CandidateSharedData>(key: K, value: CandidateSharedData[K]) => {
     setShared((prev) => ({ ...prev, [key]: value }));
   };
 
   const updateSection = <K extends keyof FormDhaData>(key: K, value: FormDhaData[K]) => {
     setData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const focusMissingIncomeSource = () => {
+    setShowMissingSourceModal(false);
+    setActiveStep(1);
+    setMobileTab('edit');
+    setHighlightMissingSource(true);
+    window.setTimeout(() => {
+      const el = missingSourceInputRef.current;
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.focus();
+      }
+    }, 120);
   };
 
   const runAction = async (action: 'print' | 'pdf') => {
@@ -117,6 +150,13 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
   };
 
   const handleRequestAction = (action: 'print' | 'pdf') => {
+    // Hard block Print / PDF when ক অংশ আয়ের খাত (source) is left empty
+    if (missingIncomeOwnSource) {
+      setPendingAction(action);
+      setShowMissingSourceModal(true);
+      setHighlightMissingSource(true);
+      return;
+    }
     if (validationIssues.length > 0) {
       setPendingAction(action);
       setShowValidationPanel(true);
@@ -174,6 +214,55 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans">
+      {/* Large Centered Blocking Error Modal when ক অংশ আয়ের খাত / উৎস is empty */}
+      {showMissingSourceModal && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="missing-source-modal-title"
+          className="print:hidden fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div className="w-full max-w-lg rounded-3xl bg-white border-[3px] border-rose-500 shadow-2xl p-6 sm:p-8 text-center space-y-5">
+            <div className="w-20 h-20 rounded-full bg-rose-100 border-4 border-rose-200 text-rose-600 flex items-center justify-center mx-auto">
+              <AlertTriangle className="w-10 h-10" />
+            </div>
+            <div className="space-y-2.5">
+              <h3
+                id="missing-source-modal-title"
+                className="text-xl sm:text-2xl font-black text-rose-700 leading-snug"
+              >
+                “আয়ের উৎস / খাত” অংশটি ফাঁকা রয়েছে!
+              </h3>
+              <p className="text-sm sm:text-base font-semibold text-slate-700 leading-relaxed">
+                প্রথম ভাগের <strong>ক অংশঃ নিজ আয় হইতে প্রাপ্য সম্ভাব্য অর্থ</strong>-এ মোট{' '}
+                <strong className="text-slate-950">{formatBnMoney(totals.incomeOwn)} টাকা</strong> রয়েছে, কিন্তু{' '}
+                <strong className="text-rose-700">আয়ের উৎস / খাত</strong> ঘরটি এখনো পূরণ করা হয়নি।
+              </p>
+              <p className="text-xs sm:text-sm font-bold text-rose-800 bg-rose-50 border border-rose-200 rounded-2xl px-4 py-3">
+                অনুগ্রহ করে আয়ের খাত (যেমন: কৃষিখাত, ব্যবসা, চাকরি, সঞ্চয়) হাতে টাইপ করে পূরণ করুন—পূরণ করার পরই{' '}
+                {pendingAction === 'pdf' ? 'PDF ডাউনলোড' : 'প্রিন্ট'} করা যাবে।
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center pt-1">
+              <button
+                type="button"
+                onClick={focusMissingIncomeSource}
+                className="flex-1 px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold shadow-md cursor-pointer transition"
+              >
+                এখনই আয়ের খাত লিখুন →
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowMissingSourceModal(false)}
+                className="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold cursor-pointer transition"
+              >
+                বন্ধ করুন
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Top Action Bar (hidden in print) */}
       <div className="print:hidden bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
         <div className="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -463,9 +552,15 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                   </h3>
 
                   {/* ক */}
-                  <div className="space-y-2 rounded-xl border border-slate-200 p-3 bg-slate-50">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-extrabold text-slate-800">
+                  <div
+                    className={`space-y-2 rounded-xl border-2 p-3 transition ${
+                      highlightMissingSource && missingIncomeOwnSource
+                        ? 'border-rose-500 bg-rose-50/70'
+                        : 'border-emerald-200 bg-emerald-50/40'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-xs font-extrabold text-slate-900">
                         ক অংশঃ নিজ আয় হইতে প্রাপ্য সম্ভাব্য অর্থ (মোট: {formatBnMoney(totals.incomeOwn)} ৳)
                       </span>
                       <button
@@ -478,50 +573,81 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                         <Plus className="w-3.5 h-3.5" /> যোগ করুন
                       </button>
                     </div>
-                    {data.incomeOwn.map((row) => (
-                      <div key={row.id} className="grid grid-cols-12 gap-2 items-center">
-                        <input
-                          type="text"
-                          inputMode="decimal"
-                          value={row.amount}
-                          onChange={(e) =>
-                            updateSection(
-                              'incomeOwn',
-                              data.incomeOwn.map((r) => (r.id === row.id ? { ...r, amount: e.target.value } : r))
-                            )
-                          }
-                          placeholder="টাকা"
-                          className={`${INPUT_CLASS} col-span-4`}
-                        />
-                        <input
-                          type="text"
-                          value={row.source}
-                          onChange={(e) =>
-                            updateSection(
-                              'incomeOwn',
-                              data.incomeOwn.map((r) => (r.id === row.id ? { ...r, source: e.target.value } : r))
-                            )
-                          }
-                          placeholder="আয়ের উৎস"
-                          className={`${INPUT_CLASS} col-span-7`}
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateSection(
-                              'incomeOwn',
-                              data.incomeOwn.length > 1
-                                ? data.incomeOwn.filter((r) => r.id !== row.id)
-                                : [{ id: makeRowId(), amount: '', source: '' }]
-                            )
-                          }
-                          className="col-span-1 text-rose-500 hover:text-rose-700 flex justify-center cursor-pointer"
-                          aria-label="সারি মুছুন"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    ))}
+                    {totals.usingAutoOwnIncome ? (
+                      <p className="text-[11px] font-bold text-emerald-900 bg-emerald-100 border border-emerald-200 rounded-lg px-2.5 py-1.5 m-0">
+                        মোট ব্যয়ের হিসাব থেকে {formatBnMoney(totals.autoOwnIncome)} টাকা স্বয়ংক্রিয়ভাবে বসেছে — শুধু আয়ের খাত / উৎস লিখুন (চাইলে নিজেও অংক বদলাতে পারবেন)।
+                      </p>
+                    ) : (
+                      <p className="text-[11px] font-semibold text-slate-600 m-0">
+                        সব টাকার অংক বসানোর পর সর্বশেষ মোট টাকা নিচে ও ফরমে স্বয়ংক্রিয়ভাবে বসে যাবে — শুধু আয়ের খাত / উৎস হাতে টাইপ করুন।
+                      </p>
+                    )}
+                    {highlightMissingSource && missingIncomeOwnSource && (
+                      <p className="text-[11px] font-extrabold text-rose-700 bg-white border border-rose-300 rounded-lg px-2.5 py-1.5 m-0">
+                        PDF বা প্রিন্ট করার আগে নিচের লাল চিহ্নিত “আয়ের উৎস / খাত” ঘরটি পূরণ করুন।
+                      </p>
+                    )}
+                    {data.incomeOwn.map((row, idx) => {
+                      const isRowMissingSource =
+                        highlightMissingSource &&
+                        ((totals.usingAutoOwnIncome && idx === 0 && !row.source.trim()) ||
+                          (parseAmount(row.amount) > 0 && !row.source.trim()));
+                      return (
+                        <div key={row.id} className="grid grid-cols-12 gap-2 items-center">
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            value={row.amount}
+                            onChange={(e) =>
+                              updateSection(
+                                'incomeOwn',
+                                data.incomeOwn.map((r) => (r.id === row.id ? { ...r, amount: e.target.value } : r))
+                              )
+                            }
+                            placeholder={
+                              idx === 0 && totals.usingAutoOwnIncome
+                                ? `${formatBnMoney(totals.autoOwnIncome)} (অটো)`
+                                : 'টাকা'
+                            }
+                            className={`${INPUT_CLASS} col-span-4 ${
+                              idx === 0 && totals.usingAutoOwnIncome ? 'border-emerald-400 bg-emerald-50/70 placeholder:text-emerald-800 placeholder:font-bold' : ''
+                            }`}
+                          />
+                          <input
+                            ref={idx === firstMissingSourceIndex ? missingSourceInputRef : undefined}
+                            type="text"
+                            value={row.source}
+                            onChange={(e) =>
+                              updateSection(
+                                'incomeOwn',
+                                data.incomeOwn.map((r) => (r.id === row.id ? { ...r, source: e.target.value } : r))
+                              )
+                            }
+                            placeholder="আয়ের উৎস / খাত লিখুন (বাধ্যতামূলক)"
+                            className={`${INPUT_CLASS} col-span-7 ${
+                              isRowMissingSource
+                                ? 'border-rose-500 bg-rose-50 ring-2 ring-rose-300 placeholder:text-rose-600'
+                                : ''
+                            }`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateSection(
+                                'incomeOwn',
+                                data.incomeOwn.length > 1
+                                  ? data.incomeOwn.filter((r) => r.id !== row.id)
+                                  : [{ id: makeRowId(), amount: '', source: '' }]
+                              )
+                            }
+                            className="col-span-1 text-rose-500 hover:text-rose-700 flex justify-center cursor-pointer"
+                            aria-label="সারি মুছুন"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
 
                   {/* খ ও গ */}
@@ -571,7 +697,7 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                                 )
                               }
                               placeholder="অর্থের পরিমাণ"
-                              className={`${INPUT_CLASS} col-span-5`}
+                              className={`${INPUT_CLASS} col-span-5 ${row.amount.trim() === '-' ? 'text-center' : ''}`}
                             />
                             <input
                               type="text"
@@ -583,7 +709,7 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                                 )
                               }
                               placeholder="আত্মীয়ের নাম"
-                              className={`${INPUT_CLASS} col-span-6`}
+                              className={`${INPUT_CLASS} col-span-6 ${row.name.trim() === '-' ? 'text-center' : ''}`}
                             />
                             <button
                               type="button"
@@ -612,7 +738,7 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                                 )
                               }
                               placeholder="ঠিকানা"
-                              className={INPUT_CLASS}
+                              className={`${INPUT_CLASS} ${row.address.trim() === '-' ? 'text-center' : ''}`}
                             />
                             <input
                               type="text"
@@ -624,7 +750,7 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                                 )
                               }
                               placeholder="সম্পর্ক"
-                              className={INPUT_CLASS}
+                              className={`${INPUT_CLASS} ${row.relation.trim() === '-' ? 'text-center' : ''}`}
                             />
                             <input
                               type="text"
@@ -636,7 +762,7 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                                 )
                               }
                               placeholder="আয়ের উৎস"
-                              className={INPUT_CLASS}
+                              className={`${INPUT_CLASS} ${row.incomeSource.trim() === '-' ? 'text-center' : ''}`}
                             />
                           </div>
                         </div>
@@ -687,7 +813,7 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                               )
                             }
                             placeholder="টাকা"
-                            className={`${INPUT_CLASS} col-span-3`}
+                            className={`${INPUT_CLASS} col-span-3 ${row.amount.trim() === '-' ? 'text-center' : ''}`}
                           />
                           <input
                             type="text"
@@ -699,7 +825,7 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                               )
                             }
                             placeholder="ব্যক্তির নাম"
-                            className={`${INPUT_CLASS} col-span-4`}
+                            className={`${INPUT_CLASS} col-span-4 ${row.name.trim() === '-' ? 'text-center' : ''}`}
                           />
                           <input
                             type="text"
@@ -711,7 +837,7 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                               )
                             }
                             placeholder="ঠিকানা"
-                            className={`${INPUT_CLASS} col-span-4`}
+                            className={`${INPUT_CLASS} col-span-4 ${row.address.trim() === '-' ? 'text-center' : ''}`}
                           />
                           <button
                             type="button"
@@ -767,7 +893,7 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                             )
                           }
                           placeholder="টাকা"
-                          className={`${INPUT_CLASS} col-span-3`}
+                          className={`${INPUT_CLASS} col-span-3 ${row.amount.trim() === '-' ? 'text-center' : ''}`}
                         />
                         <input
                           type="text"
@@ -781,7 +907,7 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                             )
                           }
                           placeholder="ব্যক্তি/প্রতিষ্ঠানের নাম ও ঠিকানা"
-                          className={`${INPUT_CLASS} col-span-5`}
+                          className={`${INPUT_CLASS} col-span-5 ${row.nameAndAddress.trim() === '-' ? 'text-center' : ''}`}
                         />
                         <input
                           type="text"
@@ -795,7 +921,7 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                             )
                           }
                           placeholder="উৎস"
-                          className={`${INPUT_CLASS} col-span-3`}
+                          className={`${INPUT_CLASS} col-span-3 ${row.source.trim() === '-' ? 'text-center' : ''}`}
                         />
                         <button
                           type="button"
@@ -1170,7 +1296,7 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
               mobileTab === 'edit' ? 'hidden lg:block' : ''
             }`}
           >
-            <div ref={previewContainerRef} className="candidate-draft-pages-wrapper space-y-6 min-w-fit">
+            <div ref={previewContainerRef} className="candidate-draft-pages-wrapper form-dha-preview bn-handwriting-table space-y-6 min-w-fit">
               {/* PAGE 1: Header + Income ক–ঘ */}
               <DraftPageShell pageNumber={1} totalPages={5} theme="white">
                 <div className="space-y-3 text-[11px]">
@@ -1179,15 +1305,15 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                     <div className="text-[11.5px] font-semibold">[ বিধি ৪৮ (১) দ্রষ্টব্য ]</div>
                   </div>
                   <div className="leading-[1.9] text-[11.2px]">
-                    <span className="inline-block min-w-[120px] border border-slate-900 px-2 py-0.5 text-center font-bold bg-white/50">
+                    <span className="bn-handwriting text-[15.5px] inline-block min-w-[120px] border border-slate-900 px-2 py-0.5 text-center bg-white/50">
                       {shared.unionName}
                     </span>{' '}
                     ইউনিয়ন পরিষদের চেয়ারম্যান/{' '}
-                    <span className="inline-block min-w-[38px] border border-slate-900 px-2 py-0.5 text-center font-bold bg-white/50">
+                    <span className="bn-handwriting text-[15.5px] inline-block min-w-[38px] border border-slate-900 px-2 py-0.5 text-center bg-white/50">
                       {reservedWardDisplay}
                     </span>{' '}
                     নম্বর সংরক্ষিত ওয়ার্ডের সদস্য/{' '}
-                    <span className="inline-block min-w-[38px] border border-slate-900 px-2 py-0.5 text-center font-bold bg-white/50">
+                    <span className="bn-handwriting text-[15.5px] inline-block min-w-[38px] border border-slate-900 px-2 py-0.5 text-center bg-white/50">
                       {generalWardDisplay}
                     </span>{' '}
                     নম্বর সাধারণ আসনের সদস্য পদে নির্বাচনের নিমিত্ত নির্বাচনি ব্যয় নির্বাহের জন্য অর্থ প্রাপ্তির সম্ভাব্য উৎস ও ব্যয়ের সম্ভাব্য খাতসমূহের বিবরণী
@@ -1221,16 +1347,24 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                       <tbody>
                         {Array.from({ length: Math.max(2, data.incomeOwn.length) }).map((_, i) => {
                           const r = data.incomeOwn[i];
+                          const manualVal = r?.amount ? parseAmount(r.amount) : 0;
+                          const displayAmount = r?.amount
+                            ? manualVal > 0
+                              ? formatBnMoney(manualVal)
+                              : toBnDigits(r.amount)
+                            : i === 0 && totals.usingAutoOwnIncome
+                              ? formatBnMoney(totals.autoOwnIncome)
+                              : '';
                           return (
                             <tr key={r?.id || `own_${i}`}>
-                              <td className="border border-slate-900 p-1 text-right h-[24px]">{r?.amount ? formatBnMoney(Number(onlyDigits(r.amount) || 0)) || toBnDigits(r.amount) : ''}</td>
-                              <td className="border border-slate-900 p-1">{r?.source || ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle h-[26px]">{displayAmount}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle">{r?.source || ''}</td>
                             </tr>
                           );
                         })}
                         <tr className="font-bold bg-slate-100/60">
-                          <td className="border border-slate-900 p-1 text-right">{totals.incomeOwn ? `মোট: ${formatBnMoney(totals.incomeOwn)} ৳` : ''}</td>
-                          <td className="border border-slate-900 p-1">ক অংশ মোট</td>
+                          <td className="border border-slate-900 p-1 text-center align-middle">{totals.incomeOwn ? `মোট: ${formatBnMoney(totals.incomeOwn)} ৳` : ''}</td>
+                          <td className="border border-slate-900 p-1 text-center align-middle bn-printed-label">ক অংশ মোট</td>
                         </tr>
                       </tbody>
                     </table>
@@ -1254,11 +1388,11 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                           const r = data.incomeRelativeLoan[i];
                           return (
                             <tr key={r?.id || `rl_${i}`}>
-                              <td className="border border-slate-900 p-1 text-right h-[24px]">{r?.amount ? toBnDigits(r.amount) : ''}</td>
-                              <td className="border border-slate-900 p-1">{r?.name || ''}</td>
-                              <td className="border border-slate-900 p-1">{r?.address || ''}</td>
-                              <td className="border border-slate-900 p-1">{r?.relation || ''}</td>
-                              <td className="border border-slate-900 p-1">{r?.incomeSource || ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle h-[24px]">{r?.amount ? toBnDigits(r.amount) : ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle">{r?.name || ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle">{r?.address || ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle">{r?.relation || ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle">{r?.incomeSource || ''}</td>
                             </tr>
                           );
                         })}
@@ -1284,11 +1418,11 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                           const r = data.incomeRelativeGift[i];
                           return (
                             <tr key={r?.id || `rg_${i}`}>
-                              <td className="border border-slate-900 p-1 text-right h-[24px]">{r?.amount ? toBnDigits(r.amount) : ''}</td>
-                              <td className="border border-slate-900 p-1">{r?.name || ''}</td>
-                              <td className="border border-slate-900 p-1">{r?.address || ''}</td>
-                              <td className="border border-slate-900 p-1">{r?.relation || ''}</td>
-                              <td className="border border-slate-900 p-1">{r?.incomeSource || ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle h-[24px]">{r?.amount ? toBnDigits(r.amount) : ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle">{r?.name || ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle">{r?.address || ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle">{r?.relation || ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle">{r?.incomeSource || ''}</td>
                             </tr>
                           );
                         })}
@@ -1312,9 +1446,9 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                           const r = data.incomeOtherLoan[i];
                           return (
                             <tr key={r?.id || `ol_${i}`}>
-                              <td className="border border-slate-900 p-1 text-right h-[24px]">{r?.amount ? toBnDigits(r.amount) : ''}</td>
-                              <td className="border border-slate-900 p-1">{r?.name || ''}</td>
-                              <td className="border border-slate-900 p-1">{r?.address || ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle h-[24px]">{r?.amount ? toBnDigits(r.amount) : ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle">{r?.name || ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle">{r?.address || ''}</td>
                             </tr>
                           );
                         })}
@@ -1342,9 +1476,9 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                           const r = data.incomeOtherGift[i];
                           return (
                             <tr key={r?.id || `og_${i}`}>
-                              <td className="border border-slate-900 p-1 text-right h-[24px]">{r?.amount ? toBnDigits(r.amount) : ''}</td>
-                              <td className="border border-slate-900 p-1">{r?.name || ''}</td>
-                              <td className="border border-slate-900 p-1">{r?.address || ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle h-[24px]">{r?.amount ? toBnDigits(r.amount) : ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle">{r?.name || ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle">{r?.address || ''}</td>
                             </tr>
                           );
                         })}
@@ -1367,9 +1501,9 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                           const r = data.incomeOtherSource[i];
                           return (
                             <tr key={r?.id || `os_${i}`}>
-                              <td className="border border-slate-900 p-1 text-right h-[24px]">{r?.amount ? toBnDigits(r.amount) : ''}</td>
-                              <td className="border border-slate-900 p-1">{r?.nameAndAddress || ''}</td>
-                              <td className="border border-slate-900 p-1">{r?.source || ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle h-[24px]">{r?.amount ? toBnDigits(r.amount) : ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle">{r?.nameAndAddress || ''}</td>
+                              <td className="border border-slate-900 p-1 text-center align-middle">{r?.source || ''}</td>
                             </tr>
                           );
                         })}
@@ -1722,7 +1856,7 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                           return (
                             <tr key={r?.id || `sm_${i}`}>
                               <td className="border border-slate-900 p-1.5 h-[28px]">{r?.label || ''}</td>
-                              <td className="border border-slate-900 p-1.5 text-right">{r?.amount ? toBnDigits(r.amount) : ''}</td>
+                              <td className="border border-slate-900 p-1.5 text-center align-middle">{r?.amount ? toBnDigits(r.amount) : ''}</td>
                               {i === 0 && (
                                 <td
                                   rowSpan={Math.max(2, data.expSocialMedia.length)}
@@ -1754,8 +1888,8 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                           const r = data.expMisc[i];
                           return (
                             <tr key={r?.id || `misc_${i}`}>
-                              <td className="border border-slate-900 p-1.5 h-[28px]">{r?.label || ''}</td>
-                              <td className="border border-slate-900 p-1.5 text-right">{r?.amount ? toBnDigits(r.amount) : ''}</td>
+                              <td className="border border-slate-900 p-1.5 h-[28px] text-center align-middle">{r?.label || ''}</td>
+                              <td className="border border-slate-900 p-1.5 text-center align-middle">{r?.amount ? toBnDigits(r.amount) : ''}</td>
                               {i === 0 && (
                                 <td
                                   rowSpan={Math.max(2, data.expMisc.length)}
@@ -1769,23 +1903,6 @@ export const ElectionExpenseFormDha: React.FC<ElectionExpenseFormDhaProps> = ({
                         })}
                       </tbody>
                     </table>
-                  </div>
-
-                  {/* Summary Totals Box */}
-                  <div className="border border-slate-900 bg-slate-50/70 p-3 space-y-1 text-[11.5px]">
-                    <div className="flex justify-between font-bold">
-                      <span>সর্বমোট সম্ভাব্য আয় (প্রথম ভাগ ক–চ):</span>
-                      <span>{formatBnMoney(totals.totalIncome)} টাকা</span>
-                    </div>
-                    <div className="flex justify-between font-bold">
-                      <span>সর্বমোট সম্ভাব্য ব্যয় (দ্বিতীয় ভাগ ক–ণ):</span>
-                      <span>{formatBnMoney(totals.totalExpenditure)} টাকা</span>
-                    </div>
-                    {totals.exceedsIncome && (
-                      <div className="text-[10.5px] font-bold text-rose-800 pt-1">
-                        সতর্কতা: মোট সম্ভাব্য ব্যয় মোট সম্ভাব্য আয়ের চেয়ে বেশি।
-                      </div>
-                    )}
                   </div>
 
                   <div className="flex items-end justify-between gap-4 pt-10 flex-wrap">
